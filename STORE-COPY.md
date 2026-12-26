@@ -34,3 +34,13 @@ Draft: "AI crawlers are reading your site to train models — GPTBot, ClaudeBot,
 CCBot, Bytespider. Aegis blocks 30 of them: robots.txt, nginx/Apache/Caddy/
 Cloudflare edge rules, and a log analyser that shows who hit you and whether
 they obeyed robots.txt. US$19 one-time download, no refunds. <PAYHIP_URL>"
+
+## Workplace / school tier copy (prepared, price pending Americo)
+"Aegis for Workplaces and Schools — one shield for every desk and classroom.
+Block AI scrapers from your public site, AI chatbots and features on managed
+browsers, and AI trackers on the network with DNS blocklists for Pi-hole/
+AdGuard/dnsmasq. Per-category control: allow what teaching or work requires,
+block the rest. Fully offline tools, no student/employee data collected,
+no account, no telemetry. Site licence pricing on request:
+amexsimoes@gmail.com. Honest limits: cannot remove AI inside closed apps,
+cannot detect all AI content, robots.txt is voluntary."

@@ -39,3 +39,9 @@ rules. Free generator: https://simoesctt.github.io/aegis-ai-blocker/"
 your browser and phone, AI content in your feed. One shield. Aegis: 30 AI
 crawlers blocked, AI Overviews hidden, DNS blocklists, WordPress plugin,
 Android app. US$19 one-time download, no refunds. <PAYHIP_URL>"
+
+## Workplace/school outreach draft (held)
+"Schools and workplaces never consented to AI in every classroom and browser
+either. Aegis blocks AI scrapers, chatbots, AI features and trackers across
+site, browser, phone and network DNS, per category, with no data collected.
+Site licence: amexsimoes@gmail.com"
