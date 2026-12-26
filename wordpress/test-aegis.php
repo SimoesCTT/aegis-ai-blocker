@@ -11,6 +11,9 @@ function sanitize_text_field($s) { return trim($s); }
 function wp_unslash($s) { return $s; }
 function status_header($c) { $GLOBALS['status'] = $c; }
 function nocache_headers() {}
+function esc_html($s){return htmlspecialchars($s,ENT_QUOTES);}
+function esc_url($s){return $s;}
+function wp_generate_password($n,$x){return 'test-seed-123';}
 require __DIR__ . '/aegis-ai-blocker/aegis-ai-blocker.php';
 
 $fail = 0;
@@ -31,5 +34,13 @@ check('robots keeps existing', strpos($robots, '/wp-admin/') !== false);
 $GLOBALS['opts']['aegis_options'] = array('block_training' => 1, 'block_search' => 1, 'block_fetch' => 1, 'enforce_403' => 1);
 $sel2 = aegis_selected_tokens(aegis_options());
 check('all selected = 30', count($sel2) === 30);
+$opts=aegis_default_options();
+check('decoy intruder GPTBot', aegis_is_intruder('GPTBot/1.2','/a',$opts));
+check('decoy visitor human', !aegis_is_intruder('Mozilla/5.0 Firefox/128','/a',$opts));
+check('decoy visitor googlebot', !aegis_is_intruder('Googlebot/2.1','/a',$opts));
+check('decoy trap intruder', aegis_is_intruder('Mozilla/5.0 Firefox',aegis_trap_path().'index/',$opts));
+check('canary in decoy', strpos(aegis_decoy_article('/a'),aegis_canary('/a'))!==false);
+check('canary path unique', aegis_canary('/a')!==aegis_canary('/b'));
+check('robots disallows trap', strpos($robots,'Disallow: '.aegis_trap_path())!==false);
 echo $fail === 0 ? "ALL PASS\n" : "$fail FAILURES\n";
 exit($fail === 0 ? 0 : 1);

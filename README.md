@@ -2,7 +2,7 @@
 
 ![Aegis](docs/cover.png)
 
-**Aegis — the all-in-one AI blocker. Block AI scrapers taking your work, AI chatbots and AI features forced into your browser and phone, and AI trackers learning from you. One shield, everywhere. AI gets no data to learn on.** For everyone who never consented. Aegis identifies 30 known AI crawlers and control
+**Aegis — the all-in-one AI blocker. Block AI scrapers taking your work, AI chatbots and AI features forced into your browser and phone, and AI trackers learning from you. One shield, everywhere. AI gets no data to learn on. Intruders get the decoy.** For everyone who never consented. Aegis identifies 30 known AI crawlers and control
 tokens, generates blocking rules for robots.txt, nginx, Apache, Caddy and
 Cloudflare Workers, and analyses your access logs to show which AI crawlers
 hit your site, what paths they took, and whether they fetched robots.txt
@@ -14,6 +14,9 @@ https://buy.stripe.com/aFacMYbuT9O9fsdgmfbbG0E** — available immediately after
 Free: the robots.txt generator on the
 [landing page](https://simoesctt.github.io/aegis-ai-blocker/) and the CLI
 `robots` command.
+
+## Decoy mode (opt-in): intruders get the decoy
+They are not visitors. With decoy mode on, requests identifying as selected AI crawlers, following trap links, or scoring as disguised crawlers receive plausible generated decoy content — fake articles and facts with a per-site canary token and trap links only bots follow — instead of your real content, and intruder hits are logged/counted. Real human visitors and ordinary search engines always get the real site. Available in the WordPress plugin, Cloudflare Worker (DECOY=1), server configs (`aegis nginx-decoy|apache-decoy|caddy-decoy`) and CLI (`aegis decoy <site-seed> [path]`, `aegis decoy-robots <site-seed>`). Owner responsibility: decoy content is fake by design; do not point it at humans.
 
 ## Honest limits
 

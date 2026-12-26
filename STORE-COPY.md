@@ -1,7 +1,7 @@
 # Aegis — store copy & launch wiring
 
 ## Positioning
-Aegis — the all-in-one AI blocker. Block AI scrapers taking your work, AI chatbots and AI features forced into your browser and phone, and AI trackers learning from you. One shield, everywhere. AI gets no data to learn on.
+Aegis — the all-in-one AI blocker. Block AI scrapers taking your work, AI chatbots and AI features forced into your browser and phone, and AI trackers learning from you. One shield, everywhere. AI gets no data to learn on. Intruders get the decoy.
 Workplace line: "Your employees will actually have to do work."
 Price: US$29 one-time, no subscription. No refunds. Support amexsimoes@gmail.com.
 

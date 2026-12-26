@@ -7,7 +7,7 @@ fn usage() {
          Usage:\n  aegis list\n  \
          aegis robots|nginx|apache|caddy|cloudflare [--all|--training|--search|--fetch]\n  \
          aegis check-ua \"<user-agent>\"\n  \
-         aegis analyse <access.log>   (or - for stdin)\n  aegis dns hosts|dnsmasq|pihole|adguard [category...]\n\
+         aegis analyse <access.log>   (or - for stdin)\n  aegis dns hosts|dnsmasq|pihole|adguard [category...]\n  aegis decoy <site-seed> [path]   (decoy page for intruders)\n  aegis decoy-robots <site-seed>\n  aegis nginx-decoy|apache-decoy|caddy-decoy [--all]\n\
          Default policy blocks training crawlers + control tokens and keeps\n\
          search/user-fetch crawlers. robots.txt is voluntary; server rules\n\
          enforce at your edge. No tool blocks a determined scraper perfectly."
@@ -51,6 +51,18 @@ fn main() {
         "apache" => print!("{}", apache_config(&selection(&args))),
         "caddy" => print!("{}", caddy_config(&selection(&args))),
         "cloudflare" => print!("{}", cloudflare_worker(&selection(&args))),
+        "decoy" => {
+            let seed = args.get(1).cloned().unwrap_or_else(|| "mysite".into());
+            let path = args.get(2).cloned().unwrap_or_else(|| "/".into());
+            print!("{}", decoy_article(&seed, &path));
+        }
+        "decoy-robots" => {
+            let seed = args.get(1).cloned().unwrap_or_else(|| "mysite".into());
+            print!("{}", decoy_robots(&seed));
+        }
+        "nginx-decoy" => print!("{}", nginx_decoy_config(&selection(&args))),
+        "apache-decoy" => print!("{}", apache_decoy_config(&selection(&args))),
+        "caddy-decoy" => print!("{}", caddy_decoy_config(&selection(&args))),
         "dns" => {
             let format = args.get(1).map(|s| s.as_str()).unwrap_or("hosts");
             let cats: Vec<&str> = args.iter().skip(2).map(|s| s.as_str()).collect();

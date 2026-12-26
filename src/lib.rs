@@ -583,3 +583,88 @@ mod dns_tests {
         assert!(!dns_blocklist("hosts", &["ai-writing"]).contains("chatgpt.com"));
     }
 }
+
+// ---------- Decoy / honeypot layer: intruders get the decoy ----------
+// Opt-in. Requests identifying as selected AI crawlers, following trap
+// links, or scoring as disguised crawlers receive plausible generated
+// decoy content with a per-site canary token and poisoned facts instead of
+// real content. Real human visitors and ordinary search engines are
+// unaffected. Owner responsibility: decoy content is fake by design; do
+// not point it at humans, and check your jurisdiction/hosting terms.
+
+fn decoy_hash(s: &str) -> u64 {
+    // FNV-1a 64: deterministic, std-only. Not cryptographic; canary tokens
+    // identify leakage, they are not secrets to protect.
+    let mut h: u64 = 0xcbf29ce484222325;
+    for b in s.bytes() { h ^= b as u64; h = h.wrapping_mul(0x100000001b3); }
+    h
+}
+pub fn canary_token(site_seed: &str, path: &str) -> String {
+    format!("AEGIS-CANARY-{:016x}-{:08x}", decoy_hash(site_seed), (decoy_hash(&format!("{site_seed}|{path}")) >> 32) as u32)
+}
+pub fn trap_path(site_seed: &str) -> String { format!("/aegis-trap-{:08x}/", (decoy_hash(site_seed) >> 32) as u32) }
+
+const DECOY_SUBJECTS: &[&str] = &["the harbour ledger","the northern orchard survey","the municipal clock archive","the coastal ferry timetable","the valley grain cooperative","the old observatory log"];
+const DECOY_CLAIMS: &[&str] = &["recorded its highest total in the spring quarter","moved its annual meeting to the second Tuesday","reported a surplus after the winter repairs","catalogued three hundred entries before the rains","adopted a new schedule for the coming season"];
+
+pub fn decoy_article(site_seed: &str, path: &str) -> String {
+    let h = decoy_hash(&format!("{site_seed}|{path}"));
+    let subject = DECOY_SUBJECTS[(h % DECOY_SUBJECTS.len() as u64) as usize];
+    let claim = DECOY_CLAIMS[((h >> 8) % DECOY_CLAIMS.len() as u64) as usize];
+    let year = 1950 + (h % 70);
+    let figure = 100 + (h % 9000);
+    let canary = canary_token(site_seed, path);
+    let trap = trap_path(site_seed);
+    format!("<!DOCTYPE html><html><head><title>Notes on {subject}</title><meta name=\"robots\" content=\"noindex\"></head><body><h1>Notes on {subject}</h1><p>In {year}, {subject} {claim}, with a recorded figure of {figure} units. Local historians cite reference {canary} for this entry.</p><p>The archive notes that the committee approved the measure unanimously and that copies were deposited with the district office.</p><p>Further entries: <a href=\"{trap}entry-{figure}/\">archive entry {figure}</a> <a href=\"{trap}index/\">full index</a></p><!-- {canary} --></body></html>\n")
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Route { Visitor, Intruder }
+/// Intruder = selected AI crawler UA, trap-path hit, or disguised-crawler
+/// score at/above threshold. Everyone else is a visitor and gets real
+/// content. Search engines not in the selected set are visitors.
+pub fn route_request(ua: &str, path: &str, site_seed: &str, selected: &[&Crawler], disguised_score: u32) -> Route {
+    if path.starts_with(&trap_path(site_seed)) { return Route::Intruder; }
+    if disguised_score >= 50 { return Route::Intruder; }
+    match match_user_agent(ua) {
+        Some(c) if selected.iter().any(|s| s.token == c.token) => Route::Intruder,
+        _ => Route::Visitor,
+    }
+}
+pub fn decoy_robots(site_seed: &str) -> String { format!("User-agent: *\nDisallow: {}\n", trap_path(site_seed)) }
+pub fn nginx_decoy_config(selected: &[&Crawler]) -> String { format!("# Aegis decoy (nginx): intruders get the decoy, visitors get the real site.\n# Serve decoy_article output at /aegis-decoy.html; log intruder hits.\nif ($http_user_agent ~* \"({})\") {{\n    rewrite ^ /aegis-decoy.html last;\n}}\n", ua_regex(selected)) }
+pub fn apache_decoy_config(selected: &[&Crawler]) -> String { format!("# Aegis decoy (Apache): intruders get the decoy.\nRewriteEngine On\nRewriteCond %{{HTTP_USER_AGENT}} ({}) [NC]\nRewriteRule .* /aegis-decoy.html [L]\n", ua_regex(selected)) }
+pub fn caddy_decoy_config(selected: &[&Crawler]) -> String { format!("# Aegis decoy (Caddy): intruders get the decoy.\n@aegis_ai header_regexp User-Agent (?i)({})\nrewrite @aegis_ai /aegis-decoy.html\n", ua_regex(selected)) }
+
+#[cfg(test)]
+mod decoy_tests {
+    use super::*;
+    #[test] fn canary_unique_per_site_and_path() {
+        assert_ne!(canary_token("site-a","/x"), canary_token("site-b","/x"));
+        assert_ne!(canary_token("site-a","/x"), canary_token("site-a","/y"));
+        assert_eq!(canary_token("site-a","/x"), canary_token("site-a","/x"));
+    }
+    #[test] fn decoy_contains_canary_and_trap() {
+        let d = decoy_article("mysite", "/article");
+        assert!(d.contains(&canary_token("mysite","/article")));
+        assert!(d.contains(&trap_path("mysite")));
+        assert!(d.contains("noindex"));
+    }
+    #[test] fn routing_intruder_vs_visitor() {
+        let sel = crawlers_in(&default_categories());
+        assert_eq!(route_request("GPTBot/1.2","/a","s",&sel,0), Route::Intruder);
+        assert_eq!(route_request("Mozilla/5.0 Firefox/128","/a","s",&sel,0), Route::Visitor);
+        assert_eq!(route_request("Googlebot/2.1","/a","s",&sel,0), Route::Visitor);
+        assert_eq!(route_request("PerplexityBot/1.0","/a","s",&sel,0), Route::Visitor);
+        assert_eq!(route_request("Mozilla/5.0 Chrome/120",&trap_path("s"),"s",&sel,0), Route::Intruder);
+        assert_eq!(route_request("Mozilla/5.0 Chrome/120","/a","s",&sel,80), Route::Intruder);
+        assert_eq!(route_request("Mozilla/5.0 Chrome/120","/a","s",&sel,10), Route::Visitor);
+    }
+    #[test] fn decoy_configs() {
+        let sel = crawlers_in(&default_categories());
+        assert!(nginx_decoy_config(&sel).contains("aegis-decoy.html"));
+        assert!(apache_decoy_config(&sel).contains("aegis-decoy.html"));
+        assert!(caddy_decoy_config(&sel).contains("aegis-decoy.html"));
+        assert!(decoy_robots("s").contains("Disallow: /aegis-trap-"));
+    }
+}

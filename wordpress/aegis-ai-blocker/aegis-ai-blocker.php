@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Aegis All-in-One AI Blocker
  * Plugin URI: https://simoesctt.github.io/aegis-ai-blocker/
- * Description: Block AI training crawlers (GPTBot, ClaudeBot, CCBot, Bytespider and more) via robots.txt and optional 403 responses, with a blocked-hits counter in your dashboard.
+ * Description: All-in-one AI blocker: robots.txt, optional 403, and opt-in decoy mode — intruders get generated decoy content with canary tokens, humans get the real site.
  * Version: 1.0.0
  * Author: Americo Simoes (OLYSSIPO)
  * Author URI: https://payhip.com/SimoesCTT
@@ -59,6 +59,7 @@ function aegis_default_options() {
         'block_search' => 0,
         'block_fetch' => 0,
         'enforce_403' => 0,
+        'decoy_mode' => 0,
     );
 }
 
@@ -111,9 +112,32 @@ function aegis_robots_txt($output) {
     foreach ($tokens as $token) {
         $output .= "User-agent: {$token}\nDisallow: /\n\n";
     }
+    $output .= "User-agent: *\nDisallow: " . aegis_trap_path() . "\n";
     return $output;
 }
 add_filter('robots_txt', 'aegis_robots_txt', 20);
+
+/** Decoy layer: intruders get the decoy, visitors get the real site. */
+function aegis_site_seed() {
+    $seed = get_option('aegis_site_seed', '');
+    if (!$seed) { $seed = wp_generate_password(24, false); update_option('aegis_site_seed', $seed, false); }
+    return $seed;
+}
+function aegis_hash($s) { return hash('fnv1a64', $s); }
+function aegis_canary($path) { $seed = aegis_site_seed(); return 'AEGIS-CANARY-' . aegis_hash($seed) . '-' . substr(aegis_hash($seed . '|' . $path), 0, 8); }
+function aegis_trap_path() { return '/aegis-trap-' . substr(aegis_hash(aegis_site_seed()), 0, 8) . '/'; }
+function aegis_decoy_article($path) {
+    $canary = aegis_canary($path); $trap = aegis_trap_path();
+    $figure = 100 + (hexdec(substr(aegis_hash(aegis_site_seed() . '|' . $path), 0, 6)) % 9000);
+    return '<!DOCTYPE html><html><head><title>Archive notes</title><meta name="robots" content="noindex"></head><body>'
+        . '<h1>Archive notes</h1><p>The committee recorded a figure of ' . $figure . ' units and deposited copies with the district office. Reference ' . esc_html($canary) . '.</p>'
+        . '<p><a href="' . esc_url($trap . 'index/') . '">Full index</a></p><!-- ' . esc_html($canary) . ' --></body></html>';
+}
+function aegis_is_intruder($ua, $path, $opts) {
+    if (strpos($path, aegis_trap_path()) === 0) { return true; }
+    $token = aegis_match_user_agent($ua);
+    return $token !== null && in_array($token, aegis_selected_tokens($opts), true);
+}
 
 /** Optional hard block: 403 for selected crawler user-agents, with counting. */
 function aegis_maybe_block() {
@@ -121,22 +145,30 @@ function aegis_maybe_block() {
         return;
     }
     $opts = aegis_options();
-    if (empty($opts['enforce_403'])) {
+    if (empty($opts['enforce_403']) && empty($opts['decoy_mode'])) {
         return;
     }
     $ua = isset($_SERVER['HTTP_USER_AGENT']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_USER_AGENT'])) : '';
+    $path = isset($_SERVER['REQUEST_URI']) ? sanitize_text_field(wp_unslash($_SERVER['REQUEST_URI'])) : '/';
     $token = aegis_match_user_agent($ua);
-    if ($token === null || !in_array($token, aegis_selected_tokens($opts), true)) {
+    if (!aegis_is_intruder($ua, $path, $opts)) {
         return;
     }
+    if ($token === null) { $token = 'trap-path'; }
     $counts = get_option('aegis_blocked_counts', array());
     if (!is_array($counts)) {
         $counts = array();
     }
     $counts[$token] = isset($counts[$token]) ? (int) $counts[$token] + 1 : 1;
     update_option('aegis_blocked_counts', $counts, false);
-    status_header(403);
     nocache_headers();
+    if (!empty($opts['decoy_mode'])) {
+        header('Content-Type: text/html; charset=UTF-8');
+        header('X-Robots-Tag: noindex');
+        echo aegis_decoy_article($path); // phpcs:ignore -- generated decoy, escaped inside
+        exit;
+    }
+    status_header(403);
     echo 'Blocked by Aegis All-in-One AI Blocker.';
     exit;
 }
@@ -182,6 +214,9 @@ function aegis_settings_page() {
           <tr><th>Block user-fetch agents</th>
             <td><input type="checkbox" name="aegis_options[block_fetch]" value="1" <?php checked($opts['block_fetch']); ?> />
             ChatGPT-User, Perplexity-User...</td></tr>
+          <tr><th>Decoy mode (opt-in)</th>
+            <td><input type="checkbox" name="aegis_options[decoy_mode]" value="1" <?php checked($opts['decoy_mode']); ?> />
+            Intruders get the decoy: selected AI crawlers and trap-link followers receive generated decoy content with a per-site canary token instead of your real content. Human visitors and ordinary search engines are unaffected. Decoy content is fake by design — owner responsibility.</td></tr>
           <tr><th>Enforce with 403</th>
             <td><input type="checkbox" name="aegis_options[enforce_403]" value="1" <?php checked($opts['enforce_403']); ?> />
             Return HTTP 403 to selected crawler user-agents and count blocked hits</td></tr>

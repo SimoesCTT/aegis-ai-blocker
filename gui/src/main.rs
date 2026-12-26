@@ -82,6 +82,12 @@ impl eframe::App for App {
                         if ui.button("Cloudflare Worker").clicked() {
                             self.output = cloudflare_worker(&self.selected());
                         }
+                        if ui.button("Decoy page").clicked() {
+                            self.output = decoy_article("mysite", "/");
+                        }
+                        if ui.button("nginx decoy").clicked() {
+                            self.output = nginx_decoy_config(&self.selected());
+                        }
                         if ui.button("DNS hosts list").clicked() {
                             self.output = dns_blocklist("hosts", &[]);
                         }
