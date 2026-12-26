@@ -1,0 +1,539 @@
+//! Aegis core: AI crawler identification, blocking-rule generation and
+//! access-log analysis. Standard library only, fully offline.
+//!
+//! Honest limits: robots.txt is voluntary. Well-behaved crawlers obey it;
+//! determined scrapers ignore it or disguise their user-agent. Server rules
+//! (nginx/Apache/Caddy/Cloudflare) enforce a block at your edge, but a
+//! scraper that spoofs a browser user-agent and rotates IP addresses can
+//! still get through. Aegis raises the cost and shows you the evidence in
+//! your logs; no tool can promise perfect detection or perfect blocking.
+
+use std::collections::BTreeMap;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Category {
+    /// Collects content that may train models.
+    Training,
+    /// Indexes pages so AI search/assistants can cite them.
+    Search,
+    /// Fetches a page live because a user asked an assistant.
+    UserFetch,
+    /// robots.txt control token only; no crawler sends this user-agent.
+    ControlToken,
+}
+
+impl Category {
+    pub fn label(self) -> &'static str {
+        match self {
+            Category::Training => "training",
+            Category::Search => "search",
+            Category::UserFetch => "user-fetch",
+            Category::ControlToken => "control-token",
+        }
+    }
+    pub fn parse(s: &str) -> Option<Category> {
+        match s.to_ascii_lowercase().as_str() {
+            "training" => Some(Category::Training),
+            "search" => Some(Category::Search),
+            "user-fetch" | "userfetch" | "fetch" => Some(Category::UserFetch),
+            "control-token" | "control" => Some(Category::ControlToken),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct Crawler {
+    /// robots.txt user-agent token.
+    pub token: &'static str,
+    pub operator: &'static str,
+    pub category: Category,
+    /// Whether the operator states it honours robots.txt.
+    pub honours_robots: bool,
+    pub note: &'static str,
+}
+
+use Category::*;
+
+/// Curated list, names verified against operator documentation summaries
+/// in December 2026. Operators rename crawlers; re-check before relying
+/// on any single entry.
+pub const CRAWLERS: &[Crawler] = &[
+    Crawler { token: "GPTBot", operator: "OpenAI", category: Training, honours_robots: true, note: "Content that may train OpenAI models" },
+    Crawler { token: "OAI-SearchBot", operator: "OpenAI", category: Search, honours_robots: true, note: "Indexes pages for ChatGPT search" },
+    Crawler { token: "ChatGPT-User", operator: "OpenAI", category: UserFetch, honours_robots: false, note: "Fetches pages for a ChatGPT user; rules may not apply" },
+    Crawler { token: "ClaudeBot", operator: "Anthropic", category: Training, honours_robots: true, note: "Content that may train Claude" },
+    Crawler { token: "Claude-SearchBot", operator: "Anthropic", category: Search, honours_robots: true, note: "Indexes pages for Claude search" },
+    Crawler { token: "Claude-User", operator: "Anthropic", category: UserFetch, honours_robots: true, note: "Fetches pages for a Claude user" },
+    Crawler { token: "anthropic-ai", operator: "Anthropic", category: Training, honours_robots: true, note: "Legacy Anthropic training token" },
+    Crawler { token: "CCBot", operator: "Common Crawl", category: Training, honours_robots: true, note: "Open web archive widely used for training" },
+    Crawler { token: "Google-Extended", operator: "Google", category: ControlToken, honours_robots: true, note: "Controls Gemini training use of Googlebot crawls; no UA of its own" },
+    Crawler { token: "Applebot-Extended", operator: "Apple", category: ControlToken, honours_robots: true, note: "Controls Apple model training use; no UA of its own" },
+    Crawler { token: "PerplexityBot", operator: "Perplexity", category: Search, honours_robots: true, note: "Indexes pages for Perplexity answers" },
+    Crawler { token: "Perplexity-User", operator: "Perplexity", category: UserFetch, honours_robots: false, note: "Fetches pages for a Perplexity user; generally ignores robots.txt" },
+    Crawler { token: "Bytespider", operator: "ByteDance", category: Training, honours_robots: false, note: "ByteDance crawler; robots compliance not confirmed" },
+    Crawler { token: "Amazonbot", operator: "Amazon", category: Training, honours_robots: true, note: "Improves Amazon products; may train models" },
+    Crawler { token: "Amzn-SearchBot", operator: "Amazon", category: Search, honours_robots: true, note: "Amazon/Alexa search indexing" },
+    Crawler { token: "meta-externalagent", operator: "Meta", category: Training, honours_robots: true, note: "Crawls for Meta AI models and products" },
+    Crawler { token: "meta-externalfetcher", operator: "Meta", category: UserFetch, honours_robots: false, note: "Fetches links for a Meta AI user" },
+    Crawler { token: "meta-webindexer", operator: "Meta", category: Search, honours_robots: true, note: "Indexes for citations in Meta AI products" },
+    Crawler { token: "FacebookBot", operator: "Meta", category: Training, honours_robots: true, note: "Meta crawler token (not facebookexternalhit link previews)" },
+    Crawler { token: "Diffbot", operator: "Diffbot", category: Training, honours_robots: true, note: "Structured-data extraction crawler" },
+    Crawler { token: "ImagesiftBot", operator: "ImageSift", category: Training, honours_robots: true, note: "Image dataset crawler" },
+    Crawler { token: "Omgilibot", operator: "Omgili", category: Training, honours_robots: true, note: "Discussion/forum data crawler" },
+    Crawler { token: "cohere-ai", operator: "Cohere", category: Training, honours_robots: true, note: "Cohere training crawler token" },
+    Crawler { token: "YouBot", operator: "You.com", category: Search, honours_robots: true, note: "You.com search/AI indexing" },
+    Crawler { token: "AI2Bot", operator: "Allen Institute for AI", category: Training, honours_robots: true, note: "Research dataset crawler" },
+    Crawler { token: "Timpibot", operator: "Timpi", category: Search, honours_robots: true, note: "Decentralised search index crawler" },
+    Crawler { token: "MistralAI-Training", operator: "Mistral AI", category: Training, honours_robots: true, note: "Mistral training dataset crawler" },
+    Crawler { token: "Google-Agent", operator: "Google", category: UserFetch, honours_robots: false, note: "Google agents browsing for a user" },
+    Crawler { token: "Applebot", operator: "Apple", category: Search, honours_robots: true, note: "Siri/Spotlight search crawler" },
+    Crawler { token: "bingbot", operator: "Microsoft", category: Search, honours_robots: true, note: "Bing search; Copilot draws on it" },
+];
+
+pub fn crawlers_in(categories: &[Category]) -> Vec<&'static Crawler> {
+    CRAWLERS.iter().filter(|c| categories.contains(&c.category)).collect()
+}
+
+/// Default policy: block training + control tokens, keep search/user-fetch
+/// (blocking those costs citations and assistant visibility). The owner
+/// chooses; Aegis generates rules for any selection.
+pub fn default_categories() -> Vec<Category> {
+    vec![Training, ControlToken]
+}
+
+/// Match a user-agent string to a known AI crawler (case-insensitive
+/// substring on the token). Longest token wins so Claude-SearchBot is not
+/// reported as ClaudeBot.
+pub fn match_user_agent(ua: &str) -> Option<&'static Crawler> {
+    let lower = ua.to_ascii_lowercase();
+    CRAWLERS
+        .iter()
+        .filter(|c| c.category != ControlToken)
+        // "Applebot-Extended" is a control token, not the Applebot crawler.
+        .filter(|c| {
+            !CRAWLERS.iter().any(|t| {
+                t.category == ControlToken
+                    && lower.contains(&t.token.to_ascii_lowercase())
+                    && t.token.to_ascii_lowercase().contains(&c.token.to_ascii_lowercase())
+            })
+        })
+        .filter(|c| lower.contains(&c.token.to_ascii_lowercase()))
+        .max_by_key(|c| c.token.len())
+}
+
+const HEADER: &str = "# Generated by Aegis - AI crawler blocker (OLYSSIPO)\n\
+# robots.txt is voluntary: honest crawlers obey it, determined scrapers\n\
+# ignore it. Pair this with server rules (nginx/Apache/Caddy/Cloudflare)\n\
+# and check your logs. https://simoesctt.github.io/aegis-ai-blocker/\n";
+
+pub fn robots_txt(selected: &[&Crawler]) -> String {
+    let mut out = String::from(HEADER);
+    for c in selected {
+        out.push_str(&format!(
+            "\n# {} ({}, {}){}\nUser-agent: {}\nDisallow: /\n",
+            c.token,
+            c.operator,
+            c.category.label(),
+            if c.honours_robots { "" } else { " - may ignore robots.txt" },
+            c.token
+        ));
+    }
+    out
+}
+
+fn ua_regex(selected: &[&Crawler]) -> String {
+    selected
+        .iter()
+        .filter(|c| c.category != ControlToken)
+        .map(|c| c.token.replace('.', "\\.").replace('-', "\\-"))
+        .collect::<Vec<_>>()
+        .join("|")
+}
+
+pub fn nginx_config(selected: &[&Crawler]) -> String {
+    format!(
+        "# Aegis: block AI crawlers at the edge (nginx)\n\
+         # Place inside your server {{ }} block. Robots-only control\n\
+         # tokens have no user-agent; they belong in robots.txt only.\n\
+         if ($http_user_agent ~* \"({})\") {{\n    return 403;\n}}\n",
+        ua_regex(selected)
+    )
+}
+
+pub fn apache_config(selected: &[&Crawler]) -> String {
+    format!(
+        "# Aegis: block AI crawlers at the edge (Apache .htaccess)\n\
+         RewriteEngine On\n\
+         RewriteCond %{{HTTP_USER_AGENT}} ({}) [NC]\n\
+         RewriteRule .* - [F,L]\n",
+        ua_regex(selected)
+    )
+}
+
+pub fn caddy_config(selected: &[&Crawler]) -> String {
+    format!(
+        "# Aegis: block AI crawlers at the edge (Caddyfile)\n\
+         @aegis_ai header_regexp User-Agent (?i)({})\n\
+         respond @aegis_ai \"Blocked by Aegis\" 403\n",
+        ua_regex(selected)
+    )
+}
+
+pub fn cloudflare_worker(selected: &[&Crawler]) -> String {
+    let list = selected
+        .iter()
+        .filter(|c| c.category != ControlToken)
+        .map(|c| format!("\"{}\"", c.token.to_ascii_lowercase()))
+        .collect::<Vec<_>>()
+        .join(", ");
+    format!(
+        "// Aegis: block AI crawlers at the edge (Cloudflare Worker)\n\
+         const BLOCKED = [{list}];\n\
+         export default {{\n  async fetch(request, env, ctx) {{\n    \
+         const ua = (request.headers.get(\"user-agent\") || \"\").toLowerCase();\n    \
+         if (BLOCKED.some((bot) => ua.includes(bot))) {{\n      \
+         return new Response(\"Blocked by Aegis\", {{ status: 403 }});\n    }}\n    \
+         return fetch(request);\n  }},\n}};\n"
+    )
+}
+
+// ---------- Access-log analysis ----------
+
+#[derive(Debug, Clone, Default)]
+pub struct LogEntry {
+    pub ip: String,
+    pub method: String,
+    pub path: String,
+    pub status: u32,
+    pub referer: String,
+    pub user_agent: String,
+}
+
+/// Parse one Apache/Nginx combined-log line:
+/// ip - - [date] "METHOD path HTTP/x" status bytes "referer" "user-agent"
+pub fn parse_log_line(line: &str) -> Option<LogEntry> {
+    let ip = line.split_whitespace().next()?.to_string();
+    let quoted: Vec<&str> = line.split('"').collect();
+    // quoted[1] = request, quoted[3] = referer, quoted[5] = user-agent
+    if quoted.len() < 6 {
+        return None;
+    }
+    let mut req = quoted[1].split_whitespace();
+    let method = req.next().unwrap_or("").to_string();
+    let path = req.next().unwrap_or("").to_string();
+    let status: u32 = quoted[2].split_whitespace().next()?.parse().ok()?;
+    Some(LogEntry {
+        ip,
+        method,
+        path,
+        status,
+        referer: quoted[3].to_string(),
+        user_agent: quoted[5].to_string(),
+    })
+}
+
+#[derive(Debug, Default)]
+pub struct CrawlerHits {
+    pub token: &'static str,
+    pub operator: &'static str,
+    pub hits: usize,
+    pub paths: BTreeMap<String, usize>,
+    pub ips: BTreeMap<String, usize>,
+    pub fetched_robots: bool,
+    pub served_ok: usize,
+}
+
+#[derive(Debug)]
+pub struct Suspect {
+    pub ip: String,
+    pub user_agent: String,
+    pub requests: usize,
+    pub score: u32,
+    pub reasons: Vec<String>,
+}
+
+#[derive(Debug, Default)]
+pub struct LogReport {
+    pub total_lines: usize,
+    pub parsed: usize,
+    pub crawler_hits: Vec<CrawlerHits>,
+    pub suspects: Vec<Suspect>,
+}
+
+fn is_asset(path: &str) -> bool {
+    let p = path.split('?').next().unwrap_or(path).to_ascii_lowercase();
+    [".css", ".js", ".png", ".jpg", ".jpeg", ".gif", ".svg", ".ico", ".woff", ".woff2", ".webp"]
+        .iter()
+        .any(|e| p.ends_with(e))
+}
+
+/// Analyse combined-format access logs. Known crawlers are matched by
+/// user-agent. Unknown clients are scored for disguised-crawler signals
+/// available in logs alone: request volume, no referer, no asset fetches,
+/// wide path enumeration, error probing. This is a heuristic score, not
+/// proof: a score flags an IP for the owner to inspect, nothing more.
+pub fn analyse_logs(text: &str) -> LogReport {
+    let mut report = LogReport::default();
+    let mut by_token: BTreeMap<&'static str, CrawlerHits> = BTreeMap::new();
+    #[derive(Default)]
+    struct IpStats {
+        ua: String,
+        requests: usize,
+        no_referer: usize,
+        assets: usize,
+        errors: usize,
+        paths: std::collections::BTreeSet<String>,
+    }
+    let mut by_ip: BTreeMap<String, IpStats> = BTreeMap::new();
+
+    for line in text.lines() {
+        if line.trim().is_empty() {
+            continue;
+        }
+        report.total_lines += 1;
+        let Some(e) = parse_log_line(line) else { continue };
+        report.parsed += 1;
+        if let Some(c) = match_user_agent(&e.user_agent) {
+            let h = by_token.entry(c.token).or_insert_with(|| CrawlerHits {
+                token: c.token,
+                operator: c.operator,
+                ..Default::default()
+            });
+            h.hits += 1;
+            *h.paths.entry(e.path.clone()).or_default() += 1;
+            *h.ips.entry(e.ip.clone()).or_default() += 1;
+            if e.path.starts_with("/robots.txt") {
+                h.fetched_robots = true;
+            }
+            if e.status < 400 {
+                h.served_ok += 1;
+            }
+        } else {
+            let s = by_ip.entry(e.ip.clone()).or_default();
+            s.ua = e.user_agent.clone();
+            s.requests += 1;
+            if e.referer == "-" || e.referer.is_empty() {
+                s.no_referer += 1;
+            }
+            if is_asset(&e.path) {
+                s.assets += 1;
+            }
+            if e.status >= 400 {
+                s.errors += 1;
+            }
+            s.paths.insert(e.path.clone());
+        }
+    }
+    report.crawler_hits = by_token.into_values().collect();
+    report.crawler_hits.sort_by(|a, b| b.hits.cmp(&a.hits));
+
+    for (ip, s) in by_ip {
+        if s.requests < 20 {
+            continue;
+        }
+        let mut score = 0u32;
+        let mut reasons = Vec::new();
+        if s.requests >= 200 {
+            score += 30;
+            reasons.push(format!("{} requests in log window", s.requests));
+        } else if s.requests >= 50 {
+            score += 20;
+            reasons.push(format!("{} requests in log window", s.requests));
+        } else {
+            score += 10;
+            reasons.push(format!("{} requests in log window", s.requests));
+        }
+        if s.no_referer * 10 >= s.requests * 9 {
+            score += 25;
+            reasons.push("almost never sends a referer".into());
+        }
+        if s.assets == 0 {
+            score += 25;
+            reasons.push("never fetches CSS/JS/images (browsers do)".into());
+        }
+        if s.paths.len() >= 50 {
+            score += 15;
+            reasons.push(format!("enumerated {} distinct paths", s.paths.len()));
+        }
+        if s.errors * 4 >= s.requests {
+            score += 5;
+            reasons.push("many 4xx responses (probing)".into());
+        }
+        if score >= 50 {
+            report.suspects.push(Suspect {
+                ip,
+                user_agent: s.ua,
+                requests: s.requests,
+                score: score.min(100),
+                reasons,
+            });
+        }
+    }
+    report.suspects.sort_by(|a, b| b.score.cmp(&a.score));
+    report
+}
+
+impl LogReport {
+    pub fn to_text(&self) -> String {
+        let mut out = format!(
+            "Aegis log analysis: {} lines, {} parsed.\n",
+            self.total_lines, self.parsed
+        );
+        if self.crawler_hits.is_empty() {
+            out.push_str("\nNo known AI crawlers found in this log.\n");
+        }
+        for h in &self.crawler_hits {
+            out.push_str(&format!(
+                "\n{} ({}) - {} hits from {} IP(s), {} served OK, robots.txt fetched: {}\n",
+                h.token,
+                h.operator,
+                h.hits,
+                h.ips.len(),
+                h.served_ok,
+                if h.fetched_robots { "yes" } else { "no" }
+            ));
+            let mut paths: Vec<_> = h.paths.iter().collect();
+            paths.sort_by(|a, b| b.1.cmp(a.1));
+            for (p, n) in paths.iter().take(10) {
+                out.push_str(&format!("    {n:>5}  {p}\n"));
+            }
+            if !h.fetched_robots && h.served_ok > 0 {
+                out.push_str(
+                    "    NOTE: crawled content without fetching robots.txt in this window.\n",
+                );
+            }
+        }
+        if !self.suspects.is_empty() {
+            out.push_str(
+                "\nPossible disguised crawlers (heuristic score, inspect before blocking):\n",
+            );
+            for s in &self.suspects {
+                out.push_str(&format!(
+                    "  {} score {}/100, {} requests, UA: {}\n      {}\n",
+                    s.ip,
+                    s.score,
+                    s.requests,
+                    s.user_agent,
+                    s.reasons.join("; ")
+                ));
+            }
+        }
+        out.push_str(
+            "\nLimits: user-agents can be spoofed and IPs rotated. A score is a\n\
+             flag for inspection, not proof. robots.txt is voluntary.\n",
+        );
+        out
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn matches_known_crawlers() {
+        assert_eq!(match_user_agent("Mozilla/5.0 (compatible; GPTBot/1.2)").unwrap().token, "GPTBot");
+        assert_eq!(match_user_agent("ClaudeBot/1.0").unwrap().token, "ClaudeBot");
+        assert_eq!(match_user_agent("Mozilla/5.0 (compatible; PerplexityBot/1.0)").unwrap().token, "PerplexityBot");
+        assert_eq!(match_user_agent("meta-externalagent/1.1").unwrap().token, "meta-externalagent");
+    }
+
+    #[test]
+    fn longest_token_wins() {
+        assert_eq!(match_user_agent("Claude-SearchBot/1.0").unwrap().token, "Claude-SearchBot");
+        assert_eq!(match_user_agent("meta-externalfetcher/1.1").unwrap().token, "meta-externalfetcher");
+    }
+
+    #[test]
+    fn control_tokens_never_match_ua() {
+        assert!(match_user_agent("Google-Extended").is_none());
+        assert!(match_user_agent("Applebot-Extended").is_none());
+    }
+
+    #[test]
+    fn browser_ua_does_not_match() {
+        assert!(match_user_agent("Mozilla/5.0 (X11; Linux x86_64) Firefox/128.0").is_none());
+    }
+
+    #[test]
+    fn robots_includes_control_tokens() {
+        let sel = crawlers_in(&default_categories());
+        let r = robots_txt(&sel);
+        assert!(r.contains("User-agent: GPTBot\nDisallow: /"));
+        assert!(r.contains("User-agent: Google-Extended"));
+        assert!(r.contains("User-agent: CCBot"));
+        assert!(!r.contains("User-agent: PerplexityBot"), "search kept by default");
+    }
+
+    #[test]
+    fn server_configs_exclude_control_tokens() {
+        let sel = crawlers_in(&default_categories());
+        for cfg in [nginx_config(&sel), apache_config(&sel), caddy_config(&sel), cloudflare_worker(&sel)] {
+            assert!(cfg.contains("GPTBot") || cfg.contains("gptbot"));
+            assert!(!cfg.contains("Google-Extended") && !cfg.contains("google-extended"));
+        }
+        assert!(nginx_config(&sel).contains("return 403"));
+        assert!(apache_config(&sel).contains("[F,L]"));
+        assert!(caddy_config(&sel).contains("403"));
+        assert!(cloudflare_worker(&sel).contains("status: 403"));
+    }
+
+    #[test]
+    fn all_categories_selectable() {
+        let sel = crawlers_in(&[Training, Search, UserFetch, ControlToken]);
+        assert_eq!(sel.len(), CRAWLERS.len());
+        assert!(CRAWLERS.len() >= 28);
+    }
+
+    #[test]
+    fn parses_combined_log() {
+        let line = r#"66.249.1.1 - - [27/Dec/2026:06:00:00 +0800] "GET /article HTTP/1.1" 200 5123 "-" "Mozilla/5.0 (compatible; GPTBot/1.2)""#;
+        let e = parse_log_line(line).unwrap();
+        assert_eq!(e.ip, "66.249.1.1");
+        assert_eq!(e.path, "/article");
+        assert_eq!(e.status, 200);
+        assert!(e.user_agent.contains("GPTBot"));
+        assert!(parse_log_line("garbage").is_none());
+    }
+
+    #[test]
+    fn analysis_reports_crawlers_and_robots() {
+        let mut log = String::new();
+        log.push_str("1.1.1.1 - - [d] \"GET /robots.txt HTTP/1.1\" 200 100 \"-\" \"ClaudeBot/1.0\"\n");
+        for i in 0..5 {
+            log.push_str(&format!("1.1.1.1 - - [d] \"GET /p{i} HTTP/1.1\" 200 100 \"-\" \"ClaudeBot/1.0\"\n"));
+        }
+        for i in 0..3 {
+            log.push_str(&format!("2.2.2.2 - - [d] \"GET /x{i} HTTP/1.1\" 200 100 \"-\" \"Bytespider\"\n"));
+        }
+        let r = analyse_logs(&log);
+        assert_eq!(r.parsed, 9);
+        assert_eq!(r.crawler_hits[0].token, "ClaudeBot");
+        assert!(r.crawler_hits[0].fetched_robots);
+        let bytes = r.crawler_hits.iter().find(|h| h.token == "Bytespider").unwrap();
+        assert!(!bytes.fetched_robots);
+        assert!(r.to_text().contains("without fetching robots.txt"));
+    }
+
+    #[test]
+    fn disguised_crawler_scoring() {
+        let mut log = String::new();
+        // Disguised: browser UA, 300 hits, no referer, no assets, many paths.
+        for i in 0..300 {
+            log.push_str(&format!(
+                "9.9.9.9 - - [d] \"GET /page{i} HTTP/1.1\" 200 100 \"-\" \"Mozilla/5.0 (Windows NT 10.0) Chrome/120\"\n"
+            ));
+        }
+        // Human: referers + assets.
+        for i in 0..30 {
+            log.push_str(&format!(
+                "8.8.8.8 - - [d] \"GET /style{i}.css HTTP/1.1\" 200 100 \"https://example.com/\" \"Mozilla/5.0 Firefox/128\"\n"
+            ));
+        }
+        let r = analyse_logs(&log);
+        assert_eq!(r.suspects.len(), 1);
+        assert_eq!(r.suspects[0].ip, "9.9.9.9");
+        assert!(r.suspects[0].score >= 80);
+    }
+}

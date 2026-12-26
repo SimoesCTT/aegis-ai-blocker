@@ -1,0 +1,19 @@
+[package]
+name = "aegis"
+version = "1.0.0"
+edition = "2021"
+description = "Aegis - AI crawler and scraper blocker for website owners (Rust GUI + CLI, fully offline)."
+license = "LicenseRef-Source-Available-1.0"
+
+[lib]
+name = "aegis_core"
+path = "src/lib.rs"
+
+[[bin]]
+name = "aegis"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = 3
+lto = true
+strip = true
