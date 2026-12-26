@@ -3,7 +3,7 @@ use std::io::Read;
 
 fn usage() {
     println!(
-        "Aegis 1.0.0 - AI crawler blocker (OLYSSIPO)\n\
+        "Aegis 1.0.0 - all-in-one AI blocker (OLYSSIPO)\n\
          Usage:\n  aegis list\n  \
          aegis robots|nginx|apache|caddy|cloudflare [--all|--training|--search|--fetch]\n  \
          aegis check-ua \"<user-agent>\"\n  \

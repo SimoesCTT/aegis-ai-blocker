@@ -53,7 +53,7 @@ impl App {
 impl eframe::App for App {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         egui::CentralPanel::default().show_inside(ui, |ui| {
-            ui.heading("Aegis - AI Crawler Blocker");
+            ui.heading("Aegis - All-in-One AI Blocker");
             ui.label("Block AI training crawlers, generate server rules, and see who is scraping you. Fully offline.");
             ui.horizontal(|ui| {
                 ui.selectable_value(&mut self.tab, Tab::Rules, "Generate rules");
@@ -138,7 +138,7 @@ fn main() -> eframe::Result {
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_inner_size([980.0, 720.0])
-            .with_title("Aegis - AI Crawler Blocker"),
+            .with_title("Aegis - All-in-One AI Blocker"),
         ..Default::default()
     };
     eframe::run_native("Aegis", options, Box::new(|_cc| Ok(Box::new(App::default()))))

@@ -1,5 +1,5 @@
 [Desktop Entry]
-Name=Aegis AI Crawler Blocker
+Name=Aegis All-in-One AI Blocker
 Comment=Block AI crawlers and analyse access logs
 Exec=aegis-ai-blocker
 Icon=${SNAP}/meta/gui/icon.png

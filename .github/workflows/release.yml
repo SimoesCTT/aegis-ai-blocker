@@ -51,7 +51,7 @@ jobs:
         with:
           files: dist/*
           body: |
-            Aegis 1.0.0 - AI crawler blocker for website owners.
+            Aegis 1.0.0 - all-in-one AI blocker for website owners.
             30 known AI crawlers/tokens, robots.txt + nginx/Apache/Caddy/Cloudflare edge rules, access-log analyser with disguised-crawler scoring. Desktop GUI (egui) + Linux CLI, Rust std-only core, fully offline.
             US$19 download on Payhip, available immediately after payment. No refunds. Support amexsimoes@gmail.com
             Honest limit: robots.txt is voluntary and determined scrapers spoof user-agents; Aegis raises the cost and shows the evidence, it does not promise perfect blocking.
@@ -79,3 +79,10 @@ jobs:
         with:
           name: aegis-android
           path: android/app/build/outputs/apk/release/*.apk
+      - name: Publish APK to release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/release/*.apk aegis-android-1.0.0.apk
+          gh release upload v1.0.0 aegis-android-1.0.0.apk --clobber || gh release upload "${GITHUB_REF_NAME}" aegis-android-1.0.0.apk --clobber

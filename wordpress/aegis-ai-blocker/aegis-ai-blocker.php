@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name: Aegis AI Crawler Blocker
+ * Plugin Name: Aegis All-in-One AI Blocker
  * Plugin URI: https://simoesctt.github.io/aegis-ai-blocker/
  * Description: Block AI training crawlers (GPTBot, ClaudeBot, CCBot, Bytespider and more) via robots.txt and optional 403 responses, with a blocked-hits counter in your dashboard.
  * Version: 1.0.0
@@ -106,7 +106,7 @@ function aegis_match_user_agent($ua) {
 /** Append Aegis rules to the virtual robots.txt. */
 function aegis_robots_txt($output) {
     $tokens = aegis_selected_tokens(aegis_options());
-    $output .= "\n# Aegis AI Crawler Blocker (OLYSSIPO) - robots.txt is voluntary;\n";
+    $output .= "\n# Aegis All-in-One AI Blocker (OLYSSIPO) - robots.txt is voluntary;\n";
     $output .= "# honest crawlers obey it, determined scrapers may not.\n";
     foreach ($tokens as $token) {
         $output .= "User-agent: {$token}\nDisallow: /\n\n";
@@ -137,7 +137,7 @@ function aegis_maybe_block() {
     update_option('aegis_blocked_counts', $counts, false);
     status_header(403);
     nocache_headers();
-    echo 'Blocked by Aegis AI Crawler Blocker.';
+    echo 'Blocked by Aegis All-in-One AI Blocker.';
     exit;
 }
 add_action('init', 'aegis_maybe_block', 1);
@@ -145,7 +145,7 @@ add_action('init', 'aegis_maybe_block', 1);
 /** Settings page. */
 function aegis_register_settings() {
     register_setting('aegis', 'aegis_options', array('sanitize_callback' => 'aegis_sanitize_options'));
-    add_options_page('Aegis AI Crawler Blocker', 'Aegis AI Blocker', 'manage_options', 'aegis-ai-blocker', 'aegis_settings_page');
+    add_options_page('Aegis All-in-One AI Blocker', 'Aegis AI Blocker', 'manage_options', 'aegis-ai-blocker', 'aegis_settings_page');
 }
 add_action('admin_menu', 'aegis_register_settings');
 
@@ -165,7 +165,7 @@ function aegis_settings_page() {
     $counts = get_option('aegis_blocked_counts', array());
     ?>
     <div class="wrap">
-      <h1>Aegis AI Crawler Blocker</h1>
+      <h1>Aegis All-in-One AI Blocker</h1>
       <p>Block AI training crawlers from your site. <strong>Honest limit:</strong>
       robots.txt is voluntary — honest crawlers obey it, determined scrapers may
       ignore it or spoof a browser user-agent. The 403 option enforces the block

@@ -1,7 +1,7 @@
 name: aegis-ai-blocker
 base: core24
 version: '1.0.0'
-summary: AI crawler blocker - robots.txt, server rules, log analysis
+summary: all-in-one AI blocker - robots.txt, server rules, log analysis
 description: |
   Aegis blocks AI training crawlers (GPTBot, ClaudeBot, CCBot, Bytespider
   and 26 more) from your website: robots.txt rules, nginx/Apache/Caddy/
@@ -21,7 +21,7 @@ description: |
   Support: amexsimoes@gmail.com
 grade: stable
 confinement: strict
-title: Aegis AI Crawler Blocker
+title: Aegis All-in-One AI Blocker
 contact: amexsimoes@gmail.com
 website: https://simoesctt.github.io/aegis-ai-blocker/
 source-code: https://github.com/SimoesCTT/aegis-ai-blocker

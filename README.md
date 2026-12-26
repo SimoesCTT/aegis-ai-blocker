@@ -2,7 +2,7 @@
 
 ![Aegis](docs/cover.png)
 
-**Block AI everywhere — scrapers taking your work, AI features forced into your browser and phone, AI content in your feed. One shield.** For everyone who never consented. Aegis identifies 30 known AI crawlers and control
+**Aegis — the all-in-one AI blocker. Block AI scrapers taking your work, AI chatbots and AI features forced into your browser and phone, and AI trackers learning from you. One shield, everywhere. AI gets no data to learn on.** For everyone who never consented. Aegis identifies 30 known AI crawlers and control
 tokens, generates blocking rules for robots.txt, nginx, Apache, Caddy and
 Cloudflare Workers, and analyses your access logs to show which AI crawlers
 hit your site, what paths they took, and whether they fetched robots.txt
@@ -51,7 +51,7 @@ cargo test --release
 
 ## The full suite
 
-- **Website side:** crawler blocker (above), WordPress plugin
+- **Website side:** website crawler blocker (above), WordPress plugin
   (`wordpress/`, installable zip in releases), Cloudflare Worker
   (`cloudflare/`), free robots.txt generator on the landing page.
 - **Personal side:** browser extension (`extension/`, Chrome MV3 + Firefox)

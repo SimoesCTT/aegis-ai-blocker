@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- No internet permission: Aegis Android works fully offline. -->
-    <application android:label="Aegis AI Blocker" android:theme="@android:style/Theme.Material.NoActionBar">
+    <application android:label="Aegis — Block AI Everywhere" android:theme="@android:style/Theme.Material.NoActionBar">
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

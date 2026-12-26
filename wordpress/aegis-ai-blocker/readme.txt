@@ -1,4 +1,4 @@
-=== Aegis AI Crawler Blocker ===
+=== Aegis All-in-One AI Blocker ===
 Contributors: simoesctt
 Tags: ai blocker, gptbot, robots.txt, crawler, scraping
 Requires at least: 5.8
@@ -23,7 +23,7 @@ Full desktop GUI + access-log analyser: https://simoesctt.github.io/aegis-ai-blo
 == Installation ==
 
 1. Upload the plugin zip via Plugins > Add New > Upload Plugin, or unzip into wp-content/plugins/.
-2. Activate Aegis AI Crawler Blocker.
+2. Activate Aegis All-in-One AI Blocker.
 3. Configure under Settings > Aegis AI Blocker.
 
 == Frequently Asked Questions ==

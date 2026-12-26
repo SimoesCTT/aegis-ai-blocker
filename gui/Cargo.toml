@@ -2,7 +2,7 @@
 name = "aegis-gui"
 version = "1.0.0"
 edition = "2021"
-description = "Aegis desktop GUI - AI crawler blocker (egui, Rust core)."
+description = "Aegis desktop GUI - all-in-one AI blocker (egui, Rust core)."
 license = "LicenseRef-Source-Available-1.0"
 
 [dependencies]
