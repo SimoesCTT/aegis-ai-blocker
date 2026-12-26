@@ -13,16 +13,16 @@ Digital download only: no membership, no banner/template, no unlock-code wording
 - File: aegis-ai-blocker-pro.zip from release v1.0.0
 - Visible, Software collection
 - Description: "Aegis is the all-in-one AI blocker. Block AI scrapers taking your work, AI chatbots and AI features forced into your browser and phone, and AI trackers learning from you. One shield, everywhere. AI gets no data to learn on. Includes Windows, macOS and Linux GUI + CLI, browser extension (Chrome/Firefox), Android app, WordPress plugin, Cloudflare Worker, DNS blocklists (hosts/dnsmasq/Pi-hole/AdGuard), robots.txt and server-rule generators, and a log analyser showing which AI crawlers hit your site. US$29 one-time, no subscription. Your download is available immediately after payment. You will get a ZIP file. Honest limits: robots.txt is voluntary, Aegis cannot detect all AI content or remove AI inside closed apps. No refunds. Support amexsimoes@gmail.com"
-- Verify cover, US$29.00, Add to Cart/Buy Now, "You will get a ZIP file"; then replace PAYHIP_URL_PLACEHOLDER in README.md, docs/index.html, snap/snapcraft.yaml, launch drafts; push; verify Pages.
+- Verify cover, US$29.00, Add to Cart/Buy Now, "You will get a ZIP file"; Stripe link already wired everywhere; add Payhip URL alongside once live.
 
 ## itch.io (parent/browser step)
 Tool, US$29 minimum/pay-more, cover docs/payhip-cover.png, same description, upload aegis-ai-blocker-pro.zip, tags: ai-blocker, privacy, browser-extension, wordpress, cloudflare, dns, robots-txt, windows, macos, linux, android.
 
 ## Social copy (parent/browser or connector step)
 Facebook Systems/AERA/profile, Instagram, Threads:
-"Block AI everywhere. Aegis is the all-in-one AI blocker: AI scrapers taking your work, AI chatbots and AI features forced into your browser and phone, and AI trackers learning from you. One shield, everywhere. AI gets no data to learn on. Your employees will actually have to do work. Windows, macOS, Linux, Android, Chrome/Firefox extension, WordPress, Cloudflare and DNS blocklists. US$29 one-time, no subscription. Honest limits: robots.txt is voluntary and Aegis cannot remove AI inside closed apps. No refunds. <PAYHIP_URL>"
+"Block AI everywhere. Aegis is the all-in-one AI blocker: AI scrapers taking your work, AI chatbots and AI features forced into your browser and phone, and AI trackers learning from you. One shield, everywhere. AI gets no data to learn on. Your employees will actually have to do work. Windows, macOS, Linux, Android, Chrome/Firefox extension, WordPress, Cloudflare and DNS blocklists. US$29 one-time, no subscription. Honest limits: robots.txt is voluntary and Aegis cannot remove AI inside closed apps. No refunds. https://buy.stripe.com/aFacMYbuT9O9fsdgmfbbG0E"
 X @CCT_OS (short):
-"Block AI everywhere. Aegis: scrapers, chatbots, AI features and AI trackers — one shield for browser, phone, desktop and your website. AI gets no data to learn on. US$29 one-time, no subscription. <PAYHIP_URL>"
+"Block AI everywhere. Aegis: scrapers, chatbots, AI features and AI trackers — one shield for browser, phone, desktop and your website. AI gets no data to learn on. US$29 one-time, no subscription. https://buy.stripe.com/aFacMYbuT9O9fsdgmfbbG0E"
 Skip Samaramas (music), Herni (Malay books), Olyssipo (books). Not AI Lounge.
 
 ## Workplace / school tier
