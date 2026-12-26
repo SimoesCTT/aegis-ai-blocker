@@ -1,0 +1,36 @@
+# Aegis AI blocklist (Pi-hole)
+# Category: chatbots
+chatgpt.com
+chat.openai.com
+claude.ai
+gemini.google.com
+copilot.microsoft.com
+www.perplexity.ai
+poe.com
+character.ai
+chat.deepseek.com
+grok.com
+meta.ai
+# Category: ai-search
+www.perplexity.ai
+you.com
+search.brave.com
+kagi.com
+# Category: ai-image
+www.midjourney.com
+openai.com
+labs.openai.com
+firefly.adobe.com
+leonardo.ai
+ideogram.ai
+stability.ai
+# Category: ai-writing
+www.jasper.ai
+copy.ai
+writesonic.com
+grammarly.com
+quillbot.com
+# Category: ai-trackers
+api.openai.com
+api.anthropic.com
+generativelanguage.googleapis.com

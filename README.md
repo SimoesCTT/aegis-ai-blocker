@@ -1,8 +1,8 @@
-# Aegis — AI Crawler Blocker
+# Aegis — Block AI Everywhere
 
 ![Aegis](docs/cover.png)
 
-**Your site. Your rules.** Aegis identifies 30 known AI crawlers and control
+**Block AI everywhere — scrapers taking your work, AI features forced into your browser and phone, AI content in your feed. One shield.** For everyone who never consented. Aegis identifies 30 known AI crawlers and control
 tokens, generates blocking rules for robots.txt, nginx, Apache, Caddy and
 Cloudflare Workers, and analyses your access logs to show which AI crawlers
 hit your site, what paths they took, and whether they fetched robots.txt
@@ -49,8 +49,22 @@ cargo build --release --manifest-path gui/Cargo.toml
 cargo test --release
 ```
 
-Android is deliberately skipped: Aegis is a website-owner tool used beside
-server logs and config files, which live on a desktop/server, not a phone.
+## The full suite
+
+- **Website side:** crawler blocker (above), WordPress plugin
+  (`wordpress/`, installable zip in releases), Cloudflare Worker
+  (`cloudflare/`), free robots.txt generator on the landing page.
+- **Personal side:** browser extension (`extension/`, Chrome MV3 + Firefox)
+  hiding AI Overviews, Copilot blocks, AI widgets and upsells; DNS/hosts
+  blocklists (`dns/`: hosts, dnsmasq, Pi-hole, AdGuard, by category);
+  Android app (`android/`, offline, no internet permission) generating
+  per-category blocklists + AI-app disable guidance.
+- **AI Crawler Report:** `report/` generator + monthly process; sample
+  report is synthetic and labelled as such.
+
+Honest limits: Aegis cannot detect all AI-generated content, cannot remove
+AI inside closed apps, and robots.txt is voluntary. Blocking a DNS domain
+breaks that service entirely — your choice, per category.
 
 ## Licence
 

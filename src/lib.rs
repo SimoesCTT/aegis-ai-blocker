@@ -537,3 +537,49 @@ mod tests {
         assert!(r.suspects[0].score >= 80);
     }
 }
+
+// ---------- Personal side: AI service domain blocklists ----------
+
+pub const AI_DOMAIN_CATEGORIES: &[(&str, &[&str])] = &[
+    ("chatbots", &["chatgpt.com", "chat.openai.com", "claude.ai", "gemini.google.com",
+        "copilot.microsoft.com", "www.perplexity.ai", "poe.com", "character.ai",
+        "chat.deepseek.com", "grok.com", "meta.ai"]),
+    ("ai-search", &["www.perplexity.ai", "you.com", "search.brave.com", "kagi.com"]),
+    ("ai-image", &["www.midjourney.com", "labs.openai.com", "firefly.adobe.com",
+        "leonardo.ai", "ideogram.ai", "stability.ai"]),
+    ("ai-writing", &["www.jasper.ai", "copy.ai", "writesonic.com", "grammarly.com", "quillbot.com"]),
+    ("ai-trackers", &["api.openai.com", "api.anthropic.com", "generativelanguage.googleapis.com"]),
+];
+
+/// Generate a DNS/hosts blocklist. Honest limit: blocking a domain breaks
+/// that service entirely; the user chooses categories deliberately.
+pub fn dns_blocklist(format: &str, categories: &[&str]) -> String {
+    let mut out = String::from("# Aegis AI blocklist - blocking a domain breaks that service entirely.\n");
+    for (cat, domains) in AI_DOMAIN_CATEGORIES {
+        if !categories.is_empty() && !categories.contains(cat) {
+            continue;
+        }
+        out.push_str(&format!("# Category: {cat}\n"));
+        for d in *domains {
+            out.push_str(&match format {
+                "dnsmasq" => format!("address=/{d}/0.0.0.0\n"),
+                "pihole" => format!("{d}\n"),
+                "adguard" => format!("||{d}^\n"),
+                _ => format!("0.0.0.0 {d}\n"),
+            });
+        }
+    }
+    out
+}
+
+#[cfg(test)]
+mod dns_tests {
+    use super::*;
+    #[test]
+    fn dns_formats() {
+        assert!(dns_blocklist("hosts", &["chatbots"]).contains("0.0.0.0 chatgpt.com"));
+        assert!(dns_blocklist("dnsmasq", &[]).contains("address=/claude.ai/0.0.0.0"));
+        assert!(dns_blocklist("adguard", &["ai-image"]).contains("||leonardo.ai^"));
+        assert!(!dns_blocklist("hosts", &["ai-writing"]).contains("chatgpt.com"));
+    }
+}

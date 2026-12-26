@@ -82,6 +82,9 @@ impl eframe::App for App {
                         if ui.button("Cloudflare Worker").clicked() {
                             self.output = cloudflare_worker(&self.selected());
                         }
+                        if ui.button("DNS hosts list").clicked() {
+                            self.output = dns_blocklist("hosts", &[]);
+                        }
                         if ui.button("Copy").clicked() {
                             ui.ctx().copy_text(self.output.clone());
                         }

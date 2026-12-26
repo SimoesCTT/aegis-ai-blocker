@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "Aegis AI Blocker",
+  "version": "1.0.0",
+  "description": "Block AI everywhere: AI Overviews, Copilot blocks, AI chat widgets, AI upsells, optional AI-domain blocking. One shield.",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Aegis AI Blocker"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": {
+    "128": "icon128.png"
+  }
+}

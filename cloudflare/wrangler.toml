@@ -1,0 +1,6 @@
+name = "aegis-ai-blocker"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+# Deploy (needs Americo's Cloudflare account):
+#   npm install -g wrangler && wrangler login && wrangler deploy
+# Then add a route for your domain in the Cloudflare dashboard.

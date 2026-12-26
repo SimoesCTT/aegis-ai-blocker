@@ -3,12 +3,12 @@
 ## Payhip (parent/browser step — generic subagent cannot operate live browser)
 Create a **digital download** product (NOT membership, NO unlock codes,
 NO banner/template sections — same format as Plutarch Speech to Text Pro):
-- Title: Aegis AI Crawler Blocker Pro
+- Title: Aegis AI Blocker Pro — Block AI Everywhere
 - Price: **US$19.00 one-time**
 - Cover: docs/payhip-cover.png
 - File: aegis-ai-blocker-pro.zip (repo root / release assets)
 - Visible, Software collection
-- Description: "Aegis AI Crawler Blocker Pro — block GPTBot, ClaudeBot,
+- Description: "Aegis AI Blocker Pro — Block AI Everywhere — block GPTBot, ClaudeBot,
   CCBot, Bytespider and 26 more AI crawlers from your website. Desktop GUI
   + Linux CLI: robots.txt, nginx, Apache, Caddy and Cloudflare rules, plus
   a log analyser showing which AI crawlers hit your site and whether they

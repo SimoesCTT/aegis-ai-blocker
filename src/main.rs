@@ -7,7 +7,7 @@ fn usage() {
          Usage:\n  aegis list\n  \
          aegis robots|nginx|apache|caddy|cloudflare [--all|--training|--search|--fetch]\n  \
          aegis check-ua \"<user-agent>\"\n  \
-         aegis analyse <access.log>   (or - for stdin)\n\
+         aegis analyse <access.log>   (or - for stdin)\n  aegis dns hosts|dnsmasq|pihole|adguard [category...]\n\
          Default policy blocks training crawlers + control tokens and keeps\n\
          search/user-fetch crawlers. robots.txt is voluntary; server rules\n\
          enforce at your edge. No tool blocks a determined scraper perfectly."
@@ -51,6 +51,11 @@ fn main() {
         "apache" => print!("{}", apache_config(&selection(&args))),
         "caddy" => print!("{}", caddy_config(&selection(&args))),
         "cloudflare" => print!("{}", cloudflare_worker(&selection(&args))),
+        "dns" => {
+            let format = args.get(1).map(|s| s.as_str()).unwrap_or("hosts");
+            let cats: Vec<&str> = args.iter().skip(2).map(|s| s.as_str()).collect();
+            print!("{}", dns_blocklist(format, &cats));
+        }
         "check-ua" => {
             let ua = args.get(1).cloned().unwrap_or_default();
             match match_user_agent(&ua) {

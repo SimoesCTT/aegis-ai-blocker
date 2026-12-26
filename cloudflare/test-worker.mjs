@@ -1,0 +1,11 @@
+import { isBlocked } from './worker.js';
+let fail = 0;
+const check = (n, c) => { console.log((c ? 'PASS' : 'FAIL') + ' ' + n); if (!c) fail++; };
+check('GPTBot blocked', isBlocked('Mozilla/5.0 (compatible; GPTBot/1.2)'));
+check('ClaudeBot blocked', isBlocked('ClaudeBot/1.0'));
+check('Bytespider blocked', isBlocked('Bytespider'));
+check('browser allowed', !isBlocked('Mozilla/5.0 Firefox/128'));
+check('empty allowed', !isBlocked(''));
+check('search bot allowed by default', !isBlocked('PerplexityBot/1.0'));
+console.log(fail === 0 ? 'ALL PASS' : fail + ' FAILURES');
+process.exit(fail ? 1 : 0);

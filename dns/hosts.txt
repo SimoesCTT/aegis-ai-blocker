@@ -1,0 +1,36 @@
+# Aegis AI blocklist (hosts)
+# Category: chatbots
+0.0.0.0 chatgpt.com
+0.0.0.0 chat.openai.com
+0.0.0.0 claude.ai
+0.0.0.0 gemini.google.com
+0.0.0.0 copilot.microsoft.com
+0.0.0.0 www.perplexity.ai
+0.0.0.0 poe.com
+0.0.0.0 character.ai
+0.0.0.0 chat.deepseek.com
+0.0.0.0 grok.com
+0.0.0.0 meta.ai
+# Category: ai-search
+0.0.0.0 www.perplexity.ai
+0.0.0.0 you.com
+0.0.0.0 search.brave.com
+0.0.0.0 kagi.com
+# Category: ai-image
+0.0.0.0 www.midjourney.com
+0.0.0.0 openai.com
+0.0.0.0 labs.openai.com
+0.0.0.0 firefly.adobe.com
+0.0.0.0 leonardo.ai
+0.0.0.0 ideogram.ai
+0.0.0.0 stability.ai
+# Category: ai-writing
+0.0.0.0 www.jasper.ai
+0.0.0.0 copy.ai
+0.0.0.0 writesonic.com
+0.0.0.0 grammarly.com
+0.0.0.0 quillbot.com
+# Category: ai-trackers
+0.0.0.0 api.openai.com
+0.0.0.0 api.anthropic.com
+0.0.0.0 generativelanguage.googleapis.com
