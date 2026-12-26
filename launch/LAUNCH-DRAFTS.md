@@ -15,7 +15,7 @@ that shows who hit you and whether they fetched robots.txt. Personal side:
 browser extension hiding AI Overviews/Copilot blocks/widgets/upsells, DNS
 blocklists (hosts/Pi-hole/AdGuard), Android blocklist app, WordPress plugin.
 Rust core, fully offline. Free robots.txt generator:
-https://simoesctt.github.io/aegis-ai-blocker/ Pro suite US$19 one-time.
+https://simoesctt.github.io/aegis-ai-blocker/ Pro suite US$29 one-time.
 Honest limits: robots.txt is voluntary, user-agents can be spoofed, no tool
 detects all AI content. Aegis raises the cost and shows the evidence.
 
@@ -26,7 +26,7 @@ Description: Scrapers taking your work, AI features forced into your
 browser and phone, AI content in your feed — Aegis blocks all three.
 30-crawler website blocker with server rules + log analysis, browser
 extension, DNS blocklists, WordPress plugin, Android app. Free generator,
-US$19 Pro suite, no subscription, no refunds.
+US$29 Pro suite, no subscription, no refunds.
 
 ## Author/publisher/creator communities (post where rules allow)
 "AI crawlers are reading your books/articles to train models — GPTBot,
@@ -38,10 +38,10 @@ rules. Free generator: https://simoesctt.github.io/aegis-ai-blocker/"
 "Block AI everywhere — scrapers taking your work, AI features forced into
 your browser and phone, AI content in your feed. One shield. Aegis: 30 AI
 crawlers blocked, AI Overviews hidden, DNS blocklists, WordPress plugin,
-Android app. US$19 one-time download, no refunds. <PAYHIP_URL>"
+Android app. US$29 one-time download, no refunds. <PAYHIP_URL>"
 
 ## Workplace/school outreach draft (held)
-"Schools and workplaces never consented to AI in every classroom and browser
+"Your employees will actually have to do work. Schools and workplaces never consented to AI in every classroom and browser
 either. Aegis blocks AI scrapers, chatbots, AI features and trackers across
 site, browser, phone and network DNS, per category, with no data collected.
 Site licence: amexsimoes@gmail.com"

@@ -8,7 +8,7 @@ Cloudflare Workers, and analyses your access logs to show which AI crawlers
 hit your site, what paths they took, and whether they fetched robots.txt
 first. Rust desktop GUI + CLI, standard-library core, fully offline.
 
-**Get Aegis Pro (GUI + CLI + log analyser): US$19 one-time download —
+**Get Aegis Pro (GUI + CLI + log analyser): US$29 one-time download —
 PAYHIP_URL_PLACEHOLDER** — available immediately after payment. No refunds.
 
 Free: the robots.txt generator on the

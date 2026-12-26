@@ -1,15 +1,16 @@
 name: aegis-ai-blocker
 base: core24
 version: '1.0.0'
-summary: all-in-one AI blocker - robots.txt, server rules, log analysis
+summary: the all-in-one AI blocker - scrapers, chatbots, AI features, trackers
 description: |
-  Aegis blocks AI training crawlers (GPTBot, ClaudeBot, CCBot, Bytespider
-  and 26 more) from your website: robots.txt rules, nginx/Apache/Caddy/
-  Cloudflare edge configs, and an access-log analyser showing which AI
-  crawlers hit your site and whether they obeyed robots.txt. Desktop GUI
-  plus command-line tool, fully offline.
+  Aegis is the all-in-one AI blocker. Block AI scrapers taking your work,
+  AI chatbots and AI features forced into your browser and phone, and AI
+  trackers learning from you. One shield, everywhere. AI gets no data to
+  learn on. This snap contains the desktop GUI and CLI: 30 known AI
+  crawlers, robots.txt and nginx/Apache/Caddy/Cloudflare rules, access-log
+  analysis, and DNS blocklist export, fully offline.
 
-  This snap is free. The full Aegis product is a US$19 one-time download
+  This snap is free. The full Aegis product is a US$29 one-time download
   on Payhip: PAYHIP_URL_PLACEHOLDER
 
   Published by SimoesCTT under the Source-Available Licence 1.0.

@@ -2,7 +2,7 @@
 name = "aegis"
 version = "1.0.0"
 edition = "2021"
-description = "Aegis - AI crawler and scraper blocker for website owners (Rust GUI + CLI, fully offline)."
+description = "Aegis - the all-in-one AI blocker: scrapers, chatbots, AI features and AI trackers (Rust GUI + CLI, fully offline)."
 license = "LicenseRef-Source-Available-1.0"
 
 [lib]

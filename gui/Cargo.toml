@@ -7,7 +7,12 @@ license = "LicenseRef-Source-Available-1.0"
 
 [dependencies]
 aegis = { path = ".." }
+
+[target.'cfg(target_os = "linux")'.dependencies]
 eframe = { version = "0.38", default-features = false, features = ["glow", "x11", "wayland", "default_fonts", "links", "clipboard", "accesskit"] }
+
+[target.'cfg(not(target_os = "linux"))'.dependencies]
+eframe = { version = "0.38", default-features = false, features = ["glow", "default_fonts", "links", "clipboard", "accesskit"] }
 
 [profile.release]
 opt-level = 3
