@@ -27,3 +27,8 @@ Skip Samaramas (music), Herni (Malay books), Olyssipo (books). Not AI Lounge.
 
 ## Workplace / school tier
 "Aegis for Workplaces and Schools — Your employees will actually have to do work. One shield for every desk and classroom: block AI scrapers, chatbots, AI features and trackers across site, browser, phone and network DNS, per category, no data collected, no account, no telemetry. Site licence: amexsimoes@gmail.com. Honest limits: cannot remove AI inside closed apps, cannot detect all AI content, robots.txt is voluntary."
+
+
+## Phase 2 (2026-12-27): data-licence portal
+
+AI pays for data. Intruders get the decoy. Portal: https://simoesctt.github.io/aegis-ai-blocker/licence.html — Site US$99/year, Catalogue US$999/year, Enterprise negotiated. Licensed crawlers present X-Aegis-Licence-Key and get clean, canary-free content; unlicensed AI gets decoy + canaries. Machine-readable: /.well-known/ai-data-licence.json. No refunds.
