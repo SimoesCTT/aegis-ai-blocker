@@ -14,6 +14,8 @@ function nocache_headers() {}
 function esc_html($s){return htmlspecialchars($s,ENT_QUOTES);}
 function esc_url($s){return $s;}
 function wp_generate_password($n,$x){return 'test-seed-123';}
+function esc_attr($s){return htmlspecialchars($s,ENT_QUOTES);}
+function wp_json_encode($a){return json_encode($a);}
 require __DIR__ . '/aegis-ai-blocker/aegis-ai-blocker.php';
 
 $fail = 0;
@@ -42,5 +44,16 @@ check('decoy trap intruder', aegis_is_intruder('Mozilla/5.0 Firefox',aegis_trap_
 check('canary in decoy', strpos(aegis_decoy_article('/a'),aegis_canary('/a'))!==false);
 check('canary path unique', aegis_canary('/a')!==aegis_canary('/b'));
 check('robots disallows trap', strpos($robots,'Disallow: '.aegis_trap_path())!==false);
+
+// Phase 2 licence: cross-check vector issued by Rust CLI (secret test-secret)
+$exp = 1893456000;
+$sig = substr(hash('sha256', "test-secret|site|$exp|example.com"), 0, 32);
+$key = "AEGIS1.site.$exp.example.com.$sig";
+check('licence valid', aegis_verify_licence_key('test-secret', $key, 'example.com', 1800000000) === 'site');
+check('licence forged rejected', aegis_verify_licence_key('test-secret', substr($key,0,-1).'0', 'example.com', 1800000000) === null);
+check('licence expired rejected', aegis_verify_licence_key('test-secret', $key, 'example.com', 2000000000) === null);
+check('licence wrong site rejected', aegis_verify_licence_key('test-secret', $key, 'other.com', 1800000000) === null);
+check('licence wrong secret rejected', aegis_verify_licence_key('nope', $key, 'example.com', 1800000000) === null);
+check('robots has licence portal', strpos(aegis_robots_txt(''), 'Licence portal:') !== false);
 echo $fail === 0 ? "ALL PASS\n" : "$fail FAILURES\n";
 exit($fail === 0 ? 0 : 1);
