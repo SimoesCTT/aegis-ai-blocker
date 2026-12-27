@@ -15,3 +15,7 @@ Disallow: /
 
 User-agent: Applebot-Extended
 Disallow: /
+
+User-agent: *
+Disallow: /aegis-trap.html
+# Aegis canary trap: fetching the disallowed trap is evidence of unlicensed scraping.
