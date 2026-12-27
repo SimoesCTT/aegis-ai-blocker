@@ -3,7 +3,7 @@
  * Plugin Name: Aegis All-in-One AI Blocker
  * Plugin URI: https://simoesctt.github.io/aegis-ai-blocker/
  * Description: All-in-one AI blocker: robots.txt, optional 403, and opt-in decoy mode — intruders get generated decoy content with canary tokens, humans get the real site.
- * Version: 1.0.0
+ * Version: 1.1.0
  * Author: Americo Simoes (OLYSSIPO)
  * Author URI: https://payhip.com/SimoesCTT
  * License: Source-Available Licence 1.0
@@ -60,6 +60,8 @@ function aegis_default_options() {
         'block_fetch' => 0,
         'enforce_403' => 0,
         'decoy_mode' => 0,
+        'licence_secret' => '',
+        'licence_portal_url' => 'https://simoesctt.github.io/aegis-ai-blocker/licence.html',
     );
 }
 
@@ -113,6 +115,9 @@ function aegis_robots_txt($output) {
         $output .= "User-agent: {$token}\nDisallow: /\n\n";
     }
     $output .= "User-agent: *\nDisallow: " . aegis_trap_path() . "\n";
+    $portal = aegis_options()['licence_portal_url'];
+    $output .= "# Aegis data licence: AI use of this content is paid. Unlicensed AI crawlers get the decoy.\n";
+    $output .= "# Licence portal: {$portal}\n# Machine-readable: /.well-known/ai-data-licence.json\n";
     return $output;
 }
 add_filter('robots_txt', 'aegis_robots_txt', 20);
@@ -139,6 +144,51 @@ function aegis_is_intruder($ua, $path, $opts) {
     return $token !== null && in_array($token, aegis_selected_tokens($opts), true);
 }
 
+
+/** Phase 2: data licence. Licensed crawlers (valid X-Aegis-Licence-Key)
+ *  get the real content; unlicensed AI crawlers get the decoy / 403.
+ *  Key: AEGIS1.<tier>.<expiry>.<site>.<sig32>, sig = SHA-256(secret|tier|expiry|site)[0:32]. */
+function aegis_licence_tiers() { return array('site' => 99, 'catalogue' => 999, 'enterprise' => 0); }
+function aegis_verify_licence_key($secret, $key, $site, $now = null) {
+    if (!$secret || !$key) { return null; }
+    $parts = explode('.', trim($key));
+    if (count($parts) < 5 || $parts[0] !== 'AEGIS1') { return null; }
+    $tier = $parts[1];
+    if (!array_key_exists($tier, aegis_licence_tiers())) { return null; }
+    $expiry = (int) $parts[2];
+    if ($expiry < ($now === null ? time() : $now)) { return null; }
+    $key_site = implode('.', array_slice($parts, 3, -1));
+    if ($key_site !== strtolower($site)) { return null; }
+    $expected = substr(hash('sha256', $secret . '|' . $tier . '|' . $expiry . '|' . $key_site), 0, 32);
+    return hash_equals($expected, end($parts)) ? $tier : null;
+}
+function aegis_presented_licence_tier($opts) {
+    $key = isset($_SERVER['HTTP_X_AEGIS_LICENCE_KEY']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_X_AEGIS_LICENCE_KEY'])) : '';
+    $site = isset($_SERVER['HTTP_HOST']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_HOST'])) : '';
+    return aegis_verify_licence_key($opts['licence_secret'] ?? '', $key, $site);
+}
+/** Serve /.well-known/ai-data-licence.json for crawler/agent discovery. */
+function aegis_serve_licence_manifest() {
+    $path = isset($_SERVER['REQUEST_URI']) ? strtok(sanitize_text_field(wp_unslash($_SERVER['REQUEST_URI'])), '?') : '';
+    if ($path !== '/.well-known/ai-data-licence.json') { return; }
+    $opts = aegis_options();
+    $site = isset($_SERVER['HTTP_HOST']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_HOST'])) : '';
+    header('Content-Type: application/json');
+    echo wp_json_encode(array(
+        'aegis_data_licence' => '1.0', 'site' => $site,
+        'policy' => 'AI training/search use requires a paid data licence. Unlicensed AI crawlers receive decoy content with canary tokens; licensed crawlers receive real, canary-free content.',
+        'portal' => $opts['licence_portal_url'], 'contact' => get_option('admin_email'),
+        'tiers' => array(
+            array('tier' => 'site', 'price_usd_per_year' => 99),
+            array('tier' => 'catalogue', 'price_usd_per_year' => 999),
+            array('tier' => 'enterprise', 'price_usd_per_year' => null),
+        ),
+        'key_header' => 'X-Aegis-Licence-Key', 'no_refunds' => true,
+    ));
+    exit;
+}
+add_action('init', 'aegis_serve_licence_manifest', 0);
+
 /** Optional hard block: 403 for selected crawler user-agents, with counting. */
 function aegis_maybe_block() {
     if (is_admin()) {
@@ -151,6 +201,7 @@ function aegis_maybe_block() {
     $ua = isset($_SERVER['HTTP_USER_AGENT']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_USER_AGENT'])) : '';
     $path = isset($_SERVER['REQUEST_URI']) ? sanitize_text_field(wp_unslash($_SERVER['REQUEST_URI'])) : '/';
     $token = aegis_match_user_agent($ua);
+    if (aegis_presented_licence_tier($opts) !== null) { return; } // paying guest: real content
     if (!aegis_is_intruder($ua, $path, $opts)) {
         return;
     }
@@ -184,7 +235,11 @@ add_action('admin_menu', 'aegis_register_settings');
 function aegis_sanitize_options($input) {
     $out = aegis_default_options();
     foreach (array_keys($out) as $key) {
-        $out[$key] = !empty($input[$key]) ? 1 : 0;
+        if ($key === 'licence_secret' || $key === 'licence_portal_url') {
+            $out[$key] = isset($input[$key]) ? sanitize_text_field($input[$key]) : $out[$key];
+        } else {
+            $out[$key] = !empty($input[$key]) ? 1 : 0;
+        }
     }
     return $out;
 }
@@ -220,6 +275,14 @@ function aegis_settings_page() {
           <tr><th>Enforce with 403</th>
             <td><input type="checkbox" name="aegis_options[enforce_403]" value="1" <?php checked($opts['enforce_403']); ?> />
             Return HTTP 403 to selected crawler user-agents and count blocked hits</td></tr>
+          <tr><th>Data-licence secret</th>
+            <td><input type="password" name="aegis_options[licence_secret]" value="<?php echo esc_attr($opts['licence_secret']); ?>" size="40" />
+            Phase 2: choose a long secret, never publish it. Issue keys after payment with
+            <code>aegis licence-issue &lt;secret&gt; site your-domain 365</code>. Licensed crawlers sending
+            <code>X-Aegis-Licence-Key</code> get the real site; unlicensed AI crawlers get the decoy.
+            Discovery: <code>/.well-known/ai-data-licence.json</code></td></tr>
+          <tr><th>Licence portal URL</th>
+            <td><input type="text" name="aegis_options[licence_portal_url]" value="<?php echo esc_attr($opts['licence_portal_url']); ?>" size="60" /></td></tr>
         </table>
         <?php submit_button(); ?>
       </form>
