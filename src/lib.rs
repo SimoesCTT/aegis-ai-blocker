@@ -10,6 +10,9 @@
 
 use std::collections::BTreeMap;
 
+pub mod phase3;
+pub use phase3::*;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Category {
     /// Collects content that may train models.
@@ -688,6 +691,7 @@ pub const LICENCE_TIERS: &[(&str, u32, &str)] = &[
 pub const LICENCE_HEADER: &str = "X-Aegis-Licence-Key";
 pub const LICENCE_DISCOVERY_PATH: &str = "/.well-known/ai-data-licence.json";
 
+pub(crate) fn sha256_hex_pub(input: &[u8]) -> String { sha256_hex(input) }
 fn sha256_hex(input: &[u8]) -> String {
     const K: [u32; 64] = [
         0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
@@ -778,7 +782,7 @@ pub fn licence_manifest(site: &str, portal_url: &str, contact: &str) -> String {
             format!("    {{\"tier\": \"{t}\", \"price_usd_per_year\": null, \"description\": \"{desc}\"}}")
         }
     }).collect();
-    format!("{{\n  \"aegis_data_licence\": \"1.0\",\n  \"site\": \"{site}\",\n  \"policy\": \"AI training/search use of this site's content requires a paid data licence. Unlicensed AI crawlers receive decoy content with canary tokens; licensed crawlers receive the real, canary-free content.\",\n  \"portal\": \"{portal_url}\",\n  \"contact\": \"{contact}\",\n  \"tiers\": [\n{}\n  ],\n  \"how_to_licence\": [\n    \"1. Buy a tier at the portal (card payment).\",\n    \"2. Receive a licence key by email.\",\n    \"3. Send it on every request as header {LICENCE_HEADER}: <key>.\",\n    \"4. Licensed requests receive real content; unlicensed AI crawlers receive the decoy.\"\n  ],\n  \"key_header\": \"{LICENCE_HEADER}\",\n  \"attribution\": \"Licensed use must attribute the source site and link back where the product surfaces citations.\",\n  \"no_refunds\": true\n}}\n", tiers.join(",\n"))
+    format!("{{\n  \"aegis_data_licence\": \"1.0\",\n  \"site\": \"{site}\",\n  \"policy\": \"AI training/search use of this site's content requires a paid data licence. Unlicensed AI crawlers receive decoy content with canary tokens; licensed crawlers receive the real, canary-free content.\",\n  \"portal\": \"{portal_url}\",\n  \"contact\": \"{contact}\",\n  \"tiers\": [\n{}\n  ],\n  \"how_to_licence\": [\n    \"1. Buy a tier at the portal (card payment).\",\n    \"2. Receive a licence key by email.\",\n    \"3. Send it on every request as header {LICENCE_HEADER}: <key>.\",\n    \"4. Licensed requests receive real content; unlicensed AI crawlers receive the decoy.\"\n  ],\n  \"key_header\": \"{LICENCE_HEADER}\",\n  \"attribution\": \"Licensed use must attribute the source site and link back where the product surfaces citations.\",\n  \"no_refunds\": true,\n  \"unlicensed_use\": \"Unlicensed AI crawling receives decoy content with canary tokens. Aegis automatically generates an evidence pack and a settlement invoice (licence price x 3) queued for owner approval. Intruders get the decoy, the evidence, and the invoice.\"\n}}\n", tiers.join(",\n"))
 }
 
 /// robots.txt licence line: tells crawlers where to pay.

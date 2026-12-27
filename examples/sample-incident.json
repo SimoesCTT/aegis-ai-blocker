@@ -1,0 +1,19 @@
+{
+  "site": "example.com",
+  "owner": "Americo Simoes (OLYSSIPO)",
+  "contact_email": "amexsimoes@gmail.com",
+  "timestamp": "2026-12-27T06:01:00+08:00",
+  "ip": "203.0.113.7",
+  "user_agent": "Mozilla/5.0 (compatible; GPTBot/1.2)",
+  "method": "GET",
+  "path": "/article",
+  "status": 200,
+  "canary_id": "AEGIS-CANARY-0000000000000000-00000000",
+  "canary_found_where": "",
+  "trap_hit": false,
+  "robots_disallowed": true,
+  "licence_presented": false,
+  "tier": "site",
+  "source_log_line": "203.0.113.7 - - [27/Dec/2026:06:01:00 +0800] \"GET /article HTTP/1.1\" 200 5000 \"-\" \"GPTBot/1.2\"",
+  "notes": "SAMPLE incident for trying Phase 3. Not a real crawl."
+}

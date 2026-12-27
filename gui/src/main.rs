@@ -54,7 +54,7 @@ impl eframe::App for App {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         egui::CentralPanel::default().show_inside(ui, |ui| {
             ui.heading("Aegis - All-in-One AI Blocker");
-            ui.label("Block AI training crawlers, generate server rules, and see who is scraping you. Fully offline.");
+            ui.label("Block AI training crawlers, generate server rules, and see who is scraping you. Intruders get the decoy, the evidence, and the invoice. Fully offline.");
             ui.horizontal(|ui| {
                 ui.selectable_value(&mut self.tab, Tab::Rules, "Generate rules");
                 ui.selectable_value(&mut self.tab, Tab::Crawlers, "Known crawlers");
@@ -128,9 +128,28 @@ impl eframe::App for App {
                 Tab::Logs => {
                     ui.label("Paste Apache/Nginx combined-format access log lines, then analyse:");
                     ui.add(egui::TextEdit::multiline(&mut self.log_text).desired_rows(8).desired_width(f32::INFINITY).code_editor());
-                    if ui.button("Analyse").clicked() {
-                        self.output = analyse_logs(&self.log_text).to_text();
-                    }
+                    ui.horizontal(|ui| {
+                        if ui.button("Analyse").clicked() {
+                            self.output = analyse_logs(&self.log_text).to_text();
+                        }
+                        if ui.button("Phase 3: evidence + invoice (first intruder)").clicked() {
+                            // Intruders get the decoy, the evidence, and the invoice.
+                            // Generated here for review; queued for owner approval,
+                            // never auto-sent.
+                            let incs = incidents_from_log(&self.log_text, "example.com",
+                                "Americo Simoes (OLYSSIPO)", "amexsimoes@gmail.com", "example.com");
+                            self.output = match incs.first() {
+                                Some(inc) => match evidence_pack(inc, "GENESIS", DEFAULT_SETTLEMENT_MULTIPLIER) {
+                                    Some(pack) => {
+                                        let inv = invoice(inc, &pack, 1, "2026-12-27", "");
+                                        format!("{}\n{}\n{}", inv.text, pack.small_claims, email_draft(inc, &pack, &inv))
+                                    }
+                                    None => "Unknown tier.".into(),
+                                },
+                                None => "No invoiceable intruder in this log (known AI crawler or trap hit). Humans and robots.txt fetches are ignored.".into(),
+                            };
+                        }
+                    });
                     egui::ScrollArea::vertical().show(ui, |ui| {
                         ui.add(egui::TextEdit::multiline(&mut self.output).desired_width(f32::INFINITY).code_editor());
                     });

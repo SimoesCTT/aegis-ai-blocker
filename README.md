@@ -2,7 +2,7 @@
 
 ![Aegis](docs/cover.png)
 
-**Aegis — the all-in-one AI blocker. Block AI scrapers taking your work, AI chatbots and AI features forced into your browser and phone, and AI trackers learning from you. One shield, everywhere. AI gets no data to learn on. Intruders get the decoy.** For everyone who never consented. Aegis identifies 30 known AI crawlers and control
+**Aegis — the all-in-one AI blocker. Block AI scrapers taking your work, AI chatbots and AI features forced into your browser and phone, and AI trackers learning from you. One shield, everywhere. AI gets no data to learn on. Intruders get the decoy, the evidence, and the invoice.** For everyone who never consented. Aegis identifies 30 known AI crawlers and control
 tokens, generates blocking rules for robots.txt, nginx, Apache, Caddy and
 Cloudflare Workers, and analyses your access logs to show which AI crawlers
 hit your site, what paths they took, and whether they fetched robots.txt
@@ -40,6 +40,47 @@ licence secret in Settings → Aegis AI Blocker. Cloudflare: set
 limit: a key proves payment, not crawler identity — pair with user-agent
 checks and log analysis; leaked keys work until expiry or secret rotation.
 
+## Phase 3: automated thief invoicing — the decoy, the evidence, and the invoice
+
+Every phone and PC becomes a data centre AI has to pay for, and thieves
+get billed automatically. A canary hit, trap-link hit, or unlicensed
+known-crawler log entry becomes, with no manual paperwork:
+
+1. **Forensic evidence pack** (`evidence.json` + print/PDF-ready
+   `evidence.html`): crawler user-agent, IP, timestamp, trap path, canary
+   ID, verbatim log line (Exhibit A), terms breached, and a SHA-256 hash
+   chain (`hash = SHA-256(prev_hash | canonical incident)`) so tampering
+   with any earlier record breaks every later hash. Identity is labelled
+   with confidence: a company is named only when the declared user-agent
+   matches a known crawler, and then at *medium* confidence because
+   user-agents can be spoofed. Unknown scrapers are "Unidentified
+   operator" — never a guessed name.
+2. **Numbered settlement invoice** (`AEGIS-INV-YYYYMMDD-NNNN`, HTML/text/
+   JSON): one-year licence price × settlement multiplier (default 3 —
+   Site US$99 → **US$297**, Catalogue US$999 → **US$2,997**), due in 14
+   days, payment-link config point (Stripe links drop in; until then a
+   clearly-flagged placeholder, never a fake checkout).
+3. **Draft email** to the operator's abuse/legal contact route from its
+   own crawler documentation — polite, factual, evidence attached, no
+   threats beyond a lawful small-claims option.
+4. **Small-claims summary**: claimant, respondent, facts, amount,
+   exhibits — ready for a no-lawyers small-claims filing.
+
+Automation: `automation/aegis_watch.py scan` (cron-ready) scans logs /
+incident files, dedupes repeat hits, chains hashes, persists the invoice
+sequence, and queues each pack as `PENDING_OWNER_APPROVAL`.
+**Nothing is ever auto-sent.** A legal claim needs the owner's explicit
+yes; approval is one tap (`aegis_watch.py approve <entry>` produces a
+send-ready draft; the owner sends it). CLI: `aegis incidents-from-log`,
+`aegis evidence-pack`, `aegis evidence-verify`. GUI: Logs tab →
+"Phase 3: evidence + invoice".
+
+Honest legal limits: a canary proves inclusion of decoy content in a
+dataset/model; a log line proves a request with a declared user-agent.
+Neither guarantees a court outcome. The settlement amount is an offer to
+settle, not a court-awarded sum. Jurisdiction, limitation periods and
+small-claims caps vary. Not legal advice.
+
 ## Honest limits
 
 robots.txt is voluntary. Honest crawlers (GPTBot, ClaudeBot, CCBot) obey it;
@@ -63,6 +104,8 @@ aegis robots --all              # block every AI crawler
 aegis nginx                     # edge rules (also: apache, caddy, cloudflare)
 aegis check-ua "Mozilla/5.0 (compatible; GPTBot/1.2)"
 aegis analyse /var/log/nginx/access.log
+aegis incidents-from-log /var/log/nginx/access.log example.com
+python3 automation/aegis_watch.py scan --log /var/log/nginx/access.log --site example.com --queue ~/aegis-queue
 aegis-gui                       # desktop GUI
 ```
 
