@@ -7,7 +7,7 @@ fn usage() {
          Usage:\n  aegis list\n  \
          aegis robots|nginx|apache|caddy|cloudflare [--all|--training|--search|--fetch]\n  \
          aegis check-ua \"<user-agent>\"\n  \
-         aegis analyse <access.log>   (or - for stdin)\n  aegis dns hosts|dnsmasq|pihole|adguard [category...]\n  aegis decoy <site-seed> [path]   (decoy page for intruders)\n  aegis decoy-robots <site-seed>\n  aegis nginx-decoy|apache-decoy|caddy-decoy [--all]\n\
+         aegis analyse <access.log>   (or - for stdin)\n  aegis dns hosts|dnsmasq|pihole|adguard [category...]\n  aegis decoy <site-seed> [path]   (decoy page for intruders)\n  aegis decoy-robots <site-seed>\n  aegis nginx-decoy|apache-decoy|caddy-decoy [--all]\n  aegis licence-issue <secret> <site|catalogue|enterprise> <domain> <days>\n  aegis licence-verify <secret> <key> <domain>\n  aegis licence-manifest <domain> <portal-url> <contact-email>\n\
          Default policy blocks training crawlers + control tokens and keeps\n\
          search/user-fetch crawlers. robots.txt is voluntary; server rules\n\
          enforce at your edge. No tool blocks a determined scraper perfectly."
@@ -88,6 +88,33 @@ fn main() {
                 })
             };
             print!("{}", analyse_logs(&text).to_text());
+        }
+        "licence-issue" => {
+            let secret = args.get(1).cloned().unwrap_or_default();
+            let tier = args.get(2).cloned().unwrap_or_default();
+            let site = args.get(3).cloned().unwrap_or_default();
+            let days: u64 = args.get(4).and_then(|d| d.parse().ok()).unwrap_or(365);
+            let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+            match issue_licence_key(&secret, &tier, &site, now + days * 86400) {
+                Some(k) => println!("{k}"),
+                None => { eprintln!("Unknown tier or empty secret. Tiers: site, catalogue, enterprise."); std::process::exit(1); }
+            }
+        }
+        "licence-verify" => {
+            let secret = args.get(1).cloned().unwrap_or_default();
+            let key = args.get(2).cloned().unwrap_or_default();
+            let site = args.get(3).cloned().unwrap_or_default();
+            let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+            match verify_licence_key(&secret, &key, &site, now) {
+                Some(t) => println!("VALID licence, tier: {t}"),
+                None => { println!("INVALID licence key (forged, expired, or wrong site)."); std::process::exit(1); }
+            }
+        }
+        "licence-manifest" => {
+            let site = args.get(1).cloned().unwrap_or_else(|| "example.com".into());
+            let portal = args.get(2).cloned().unwrap_or_else(|| "https://simoesctt.github.io/aegis-ai-blocker/licence.html".into());
+            let contact = args.get(3).cloned().unwrap_or_else(|| "amexsimoes@gmail.com".into());
+            print!("{}", licence_manifest(&site, &portal, &contact));
         }
         _ => usage(),
     }
