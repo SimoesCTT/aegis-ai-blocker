@@ -18,6 +18,17 @@ class AegisDataTest {
     @Test fun hostsFormat() {
         assertTrue(AegisData.hostsList(setOf("chatbots")).lines().all { it.startsWith("0.0.0.0 ") })
     }
+    @Test fun reportStatusHonest() {
+        assertTrue(AegisData.statusText(false).startsWith("Status: OFF"))
+        assertTrue(AegisData.statusText(true).contains("BLOCKLIST READY"))
+        assertTrue(AegisData.coverageText(emptySet()).startsWith("0 domains"))
+        assertTrue(AegisData.coverageText(setOf("chatbots")).contains("chatbots 11"))
+    }
+    @Test fun legalSummaryPresent() {
+        assertTrue(AegisData.legalSummary.contains("not legal"))
+        assertTrue(AegisData.legalSummary.contains("OLYSSIPO"))
+        assertTrue(AegisData.portalUrl.startsWith("https://"))
+    }
     @Test fun aiDomainMatch() {
         assertTrue(AegisData.isAiDomain("chatgpt.com", setOf("chatbots")))
         assertFalse(AegisData.isAiDomain("example.com", setOf("chatbots")))
