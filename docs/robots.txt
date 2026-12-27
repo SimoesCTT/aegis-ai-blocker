@@ -1,0 +1,17 @@
+# Aegis data licence: AI use of this content is paid. Unlicensed AI crawlers get the decoy.
+# Licence portal: https://simoesctt.github.io/aegis-ai-blocker/licence.html
+# Machine-readable: /.well-known/ai-data-licence.json
+User-agent: GPTBot
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+User-agent: Applebot-Extended
+Disallow: /
