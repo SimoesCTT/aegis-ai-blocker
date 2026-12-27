@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aegis Data Licence — AI pays for data. Intruders get the decoy.</title>
+<meta name="description" content="Buy a data licence for Aegis-protected content. Licensed AI crawlers get clean, canary-free access. Unlicensed AI crawlers get decoy content with canary tokens. Site US$99/year, Catalogue US$999/year, Enterprise negotiated.">
+<meta property="og:title" content="Aegis Data Licence — AI Pays for Data">
+<meta property="og:description" content="Your employees will actually have to do work. Your crawlers will actually have to pay. Intruders get the decoy.">
+<link rel="alternate" type="application/json" href=".well-known/ai-data-licence.json" title="Machine-readable data licence">
+<style>
+body{background:#0a0907;color:#ece2c8;font-family:Georgia,serif;margin:0;padding:2rem 1rem;text-align:center}
+h1{color:#d4af37;letter-spacing:.15em;font-size:2.4rem;margin:.2em}
+h2{color:#d4af37} a{color:#d4af37} img.cover{max-width:260px;border:2px solid #d4af37}
+.box{max-width:860px;margin:2rem auto;text-align:left;background:#14110a;border:1px solid #554a26;padding:1.2rem}
+.tiers{display:flex;gap:1rem;flex-wrap:wrap}
+.tier{flex:1;min-width:220px;background:#0a0907;border:1px solid #d4af37;padding:1rem;text-align:center}
+.price{font-size:2rem;color:#d4af37}
+.buy{display:inline-block;background:#d4af37;color:#14110a;padding:.9rem 1.6rem;font-weight:bold;text-decoration:none;margin-top:.6rem}
+.small{color:#b8ab84} code{color:#cfe8cf}
+</style></head><body>
+<img class="cover" src="cover.png" alt="Aegis cover">
+<h1>AEGIS DATA LICENCE</h1>
+<p><strong>AI pays for data. Intruders get the decoy.</strong></p>
+<p>Your employees will actually have to do work. Your crawlers will actually
+have to pay. Sites protected by Aegis serve real content to humans and to
+<em>licensed</em> AI crawlers — and generated decoy content, seeded with
+per-site canary tokens, to unlicensed AI crawlers. A canary in your training
+set proves the scrape. Clean data is for sale; stolen data is poisoned.</p>
+
+<div class="box">
+<h2>Licence tiers</h2>
+<div class="tiers">
+<div class="tier"><h3>Site</h3><div class="price">US$99</div><p>per year, one site</p>
+<p>Clean, canary-free access for your declared crawler. Attribution required.</p>
+<a class="buy" id="buy-site" href="mailto:amexsimoes@gmail.com?subject=Aegis%20Data%20Licence%20—%20Site%20tier%20(US%2499%2Fyear)&body=Operator%3A%0ACrawler%20user-agent%3A%0ASite%20to%20licence%3A%0A">Buy Site licence</a></div>
+<div class="tier"><h3>Catalogue</h3><div class="price">US$999</div><p>per year, catalogue of sites</p>
+<p>Clean feed access across sites under one operator, priority updates.</p>
+<a class="buy" id="buy-catalogue" href="mailto:amexsimoes@gmail.com?subject=Aegis%20Data%20Licence%20—%20Catalogue%20tier%20(US%24999%2Fyear)&body=Operator%3A%0ACrawler%20user-agent%3A%0ASites%20to%20licence%3A%0A">Buy Catalogue licence</a></div>
+<div class="tier"><h3>Enterprise</h3><div class="price">Negotiated</div><p>training-scale use</p>
+<p>Bulk/training terms, custom feeds, contractual attribution.</p>
+<a class="buy" href="mailto:amexsimoes@gmail.com?subject=Aegis%20Data%20Licence%20—%20Enterprise">Contact for Enterprise</a></div>
+</div>
+<p class="small">Card checkout links are being activated on the Singapore
+Stripe account; until they appear here, email
+<a href="mailto:amexsimoes@gmail.com">amexsimoes@gmail.com</a> with your
+operator name, crawler user-agent and the site(s) — you will receive a
+payment link and, after payment, your licence key. No refunds.</p>
+</div>
+
+<div class="box">
+<h2>How it works</h2>
+<ol>
+<li>Buy a tier above.</li>
+<li>Receive a licence key by email: <code>AEGIS1.&lt;tier&gt;.&lt;expiry&gt;.&lt;site&gt;.&lt;signature&gt;</code></li>
+<li>Send it on every crawler request as header <code>X-Aegis-Licence-Key: &lt;key&gt;</code>.</li>
+<li>Licensed requests receive the real, canary-free content. Unlicensed AI
+crawlers receive the decoy. Humans are never affected.</li>
+</ol>
+<h2>For machines</h2>
+<p>Crawlers and AI agents: read the terms programmatically at
+<a href=".well-known/ai-data-licence.json"><code>/.well-known/ai-data-licence.json</code></a>
+and the agent manifest at <a href="ai-data-licence-mcp.json"><code>ai-data-licence-mcp.json</code></a>.
+Protected sites advertise this portal in <code>robots.txt</code> and serve the
+same discovery document from their own <code>/.well-known/</code> path.</p>
+<h2>Terms</h2>
+<ul>
+<li>Licence covers the named site(s) and your declared crawler for one year.</li>
+<li>Attribution: licensed use must attribute the source site and link back
+where your product surfaces citations.</li>
+<li>Keys are non-transferable. A leaked or shared key may be revoked by
+secret rotation; expired keys stop working.</li>
+<li>What you never get without paying: clean data. Unlicensed scraping gets
+the decoy, and canaries prove inclusion if it surfaces in a dataset or model.</li>
+<li>No refunds.</li>
+</ul>
+<p class="small">Honest limits: a licence key proves payment, not crawler
+identity; site owners pair it with user-agent checks and log analysis.
+robots.txt remains voluntary — Aegis enforces at the edge (WordPress,
+Cloudflare, nginx/Apache/Caddy) and raises the cost of theft. Aegis itself:
+<a href="index.html">the all-in-one AI blocker, US$29</a> ·
+<a href="https://payhip.com/b/EVADj">Payhip</a>.</p>
+<p class="small">By Americo Simoes / OLYSSIPO. Source-Available Licence 1.0.
+Support amexsimoes@gmail.com</p>
+</div>
+<script>
+// PAYMENT LINKS: paste Singapore-Stripe Payment Link URLs here when created.
+// Until then the buttons fall back to the email request above (no fake checkout).
+const PAYMENT_LINKS = { site: null, catalogue: null };
+for (const [tier, url] of Object.entries(PAYMENT_LINKS)) {
+  if (url) document.getElementById('buy-' + tier).href = url;
+}
+</script>
+</body></html>
