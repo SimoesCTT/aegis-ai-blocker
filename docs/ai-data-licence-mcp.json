@@ -1,0 +1,29 @@
+{
+  "name": "aegis-data-licence",
+  "description": "Machine-readable Aegis data-licence discovery for AI agents and crawler operators. AI use of Aegis-protected content is paid: unlicensed AI crawlers receive decoy content with canary tokens; licensed crawlers receive the real, canary-free content.",
+  "version": "1.0.0",
+  "discovery": "https://simoesctt.github.io/aegis-ai-blocker/.well-known/ai-data-licence.json",
+  "portal": "https://simoesctt.github.io/aegis-ai-blocker/licence.html",
+  "tools": [
+    {
+      "name": "get_data_licence_terms",
+      "description": "Fetch the licence terms, tiers and prices for a site protected by Aegis.",
+      "inputSchema": {"type": "object", "properties": {"site": {"type": "string", "description": "Hostname of the protected site"}}, "required": ["site"]},
+      "how": "GET https://<site>/.well-known/ai-data-licence.json"
+    },
+    {
+      "name": "buy_data_licence",
+      "description": "Buy a data licence tier at the portal. Site US$99/year, Catalogue US$999/year, Enterprise negotiated. Card payment; licence key issued by email after payment.",
+      "inputSchema": {"type": "object", "properties": {"tier": {"type": "string", "enum": ["site", "catalogue", "enterprise"]}, "site": {"type": "string"}}, "required": ["tier"]},
+      "how": "Open the portal URL and complete card checkout for the tier, or email amexsimoes@gmail.com"
+    },
+    {
+      "name": "use_licence_key",
+      "description": "Present the issued licence key on every crawler request to receive real, canary-free content instead of the decoy.",
+      "inputSchema": {"type": "object", "properties": {"key": {"type": "string"}}, "required": ["key"]},
+      "how": "Send header X-Aegis-Licence-Key: <key> on every request"
+    }
+  ],
+  "contact": "amexsimoes@gmail.com",
+  "no_refunds": true
+}
