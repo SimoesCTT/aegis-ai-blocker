@@ -5,9 +5,23 @@
   "portal": "https://simoesctt.github.io/aegis-ai-blocker/licence.html",
   "contact": "amexsimoes@gmail.com",
   "tiers": [
-    {"tier": "site", "price_usd_per_year": 99, "description": "One site, one year: clean canary-free access for your declared crawler, attribution required"},
-    {"tier": "catalogue", "price_usd_per_year": 999, "description": "Catalogue of sites under one operator, one year: clean feed access, priority updates"},
-    {"tier": "enterprise", "price_usd_per_year": null, "description": "Enterprise / training-scale: negotiated terms, contact the owner"}
+    {
+      "tier": "site",
+      "price_usd_per_year": 99,
+      "description": "One site, one year: clean canary-free access for your declared crawler, attribution required",
+      "payment_url": "https://buy.stripe.com/9B6cMY1Uj5xT0xj8TNbbG0F"
+    },
+    {
+      "tier": "catalogue",
+      "price_usd_per_year": 999,
+      "description": "Catalogue of sites under one operator, one year: clean feed access, priority updates",
+      "payment_url": "https://buy.stripe.com/28E5kw7eDd0l3Jv2vpbbG0G"
+    },
+    {
+      "tier": "enterprise",
+      "price_usd_per_year": null,
+      "description": "Enterprise / training-scale: negotiated terms, contact the owner"
+    }
   ],
   "how_to_licence": [
     "1. Buy a tier at the portal (card payment).",

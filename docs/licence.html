@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aegis Data Licence — AI pays for data. Intruders get the decoy.</title>
-<meta name="description" content="Buy a data licence for Aegis-protected content. Licensed AI crawlers get clean, canary-free access. Unlicensed AI crawlers get decoy content with canary tokens. Site US$99/year, Catalogue US$999/year, Enterprise negotiated.">
+<meta name="description" content="Buy a data licence for Aegis-protected content. Licensed AI crawlers get clean, canary-free access. Unlicensed AI crawlers get decoy content with canary tokens, an evidence pack, and a settlement invoice. Site US$99/year, Catalogue US$999/year, Enterprise negotiated.">
 <meta property="og:title" content="Aegis Data Licence — AI Pays for Data">
 <meta property="og:description" content="Your employees will actually have to do work. Your crawlers will actually have to pay. Intruders get the decoy.">
 <link rel="alternate" type="application/json" href=".well-known/ai-data-licence.json" title="Machine-readable data licence">
@@ -19,7 +19,7 @@ h2{color:#d4af37} a{color:#d4af37} img.cover{max-width:260px;border:2px solid #d
 </style></head><body>
 <img class="cover" src="cover.png" alt="Aegis cover">
 <h1>AEGIS DATA LICENCE</h1>
-<p><strong>AI pays for data. Intruders get the decoy.</strong></p>
+<p><strong>AI pays for data. Intruders get the decoy, the evidence, and the invoice.</strong></p>
 <p>Your employees will actually have to do work. Your crawlers will actually
 have to pay. Sites protected by Aegis serve real content to humans and to
 <em>licensed</em> AI crawlers — and generated decoy content, seeded with
@@ -44,6 +44,24 @@ Stripe account; until they appear here, email
 <a href="mailto:amexsimoes@gmail.com">amexsimoes@gmail.com</a> with your
 operator name, crawler user-agent and the site(s) — you will receive a
 payment link and, after payment, your licence key. No refunds.</p>
+</div>
+
+
+<div class="box">
+<h2>Phase 3: automated thief invoicing</h2>
+<p>Unlicensed crawling is billed automatically. A canary hit, trap-link
+hit, or unlicensed crawler log entry generates a forensic evidence pack
+(SHA-256 hash chain, verbatim log line, confidence-labelled
+identification), a numbered settlement invoice — licence price × 3
+(Site US$297, Catalogue US$2,997), due in 14 days — a draft email to the
+operator, and a small-claims summary. Packs are queued for the site
+owner's approval before anything is sent. Canaries are forensic evidence:
+a canary in your training set proves the scrape. Pay for clean data, or
+eat the decoy and receive the invoice.</p>
+<p class="small">Honest limits: a canary proves inclusion, a log line
+proves the request; identity from a user-agent alone is medium confidence
+(spoofable); court outcome is not guaranteed and jurisdiction varies.
+The settlement amount is an offer to settle, not a court judgment.</p>
 </div>
 
 <div class="box">
@@ -84,7 +102,7 @@ Support amexsimoes@gmail.com</p>
 <script>
 // PAYMENT LINKS: paste Singapore-Stripe Payment Link URLs here when created.
 // Until then the buttons fall back to the email request above (no fake checkout).
-const PAYMENT_LINKS = { site: null, catalogue: null };
+const PAYMENT_LINKS = { site: "https://buy.stripe.com/9B6cMY1Uj5xT0xj8TNbbG0F", catalogue: "https://buy.stripe.com/28E5kw7eDd0l3Jv2vpbbG0G" };
 for (const [tier, url] of Object.entries(PAYMENT_LINKS)) {
   if (url) document.getElementById('buy-' + tier).href = url;
 }
