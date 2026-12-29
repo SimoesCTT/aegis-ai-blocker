@@ -92,6 +92,16 @@ pub const CRAWLERS: &[Crawler] = &[
     Crawler { token: "Google-Agent", operator: "Google", category: UserFetch, honours_robots: false, note: "Google agents browsing for a user" },
     Crawler { token: "Applebot", operator: "Apple", category: Search, honours_robots: true, note: "Siri/Spotlight search crawler" },
     Crawler { token: "bingbot", operator: "Microsoft", category: Search, honours_robots: true, note: "Bing search; Copilot draws on it" },
+    Crawler { token: "DuckAssistBot", operator: "DuckDuckGo", category: Search, honours_robots: true, note: "Fetches pages in real time for DuckDuckGo AI-assisted answers; operator states not used for training, robots change takes up to 72h" },
+    Crawler { token: "MistralAI-Index", operator: "Mistral AI", category: Search, honours_robots: true, note: "Indexes pages for Mistral search and answers" },
+    Crawler { token: "MistralAI-User", operator: "Mistral AI", category: UserFetch, honours_robots: true, note: "Fetches pages for a Mistral user" },
+    Crawler { token: "Amzn-User", operator: "Amazon", category: UserFetch, honours_robots: false, note: "Fetches pages for an Amazon/Alexa user; rules may not apply" },
+    Crawler { token: "Claude-Agent", operator: "Anthropic", category: UserFetch, honours_robots: false, note: "Hosted browser agent acting for a Claude user; robots behaviour not stated" },
+    Crawler { token: "OAI-AdsBot", operator: "OpenAI", category: UserFetch, honours_robots: false, note: "Validates landing pages submitted as ChatGPT ads; operator states not used to train foundation models, robots behaviour not stated" },
+    Crawler { token: "GoogleOther", operator: "Google", category: Training, honours_robots: true, note: "Google generic crawler for product/research crawls outside Search" },
+    Crawler { token: "Google-CloudVertexBot", operator: "Google", category: Training, honours_robots: true, note: "Crawls a site at its owner's request to build Vertex AI Agents; allow it if you run one" },
+    Crawler { token: "Google-GeminiNotebook", operator: "Google", category: UserFetch, honours_robots: false, note: "Fetches pages a user adds as Gemini Notebook sources; user-triggered fetchers generally ignore robots.txt" },
+    Crawler { token: "__usage_ai-training", operator: "IETF aipref draft", category: ControlToken, honours_robots: true, note: "Shared training-preference signal (draft, not a crawler): recognised by Anthropic since 2026-10-30, Microsoft from 2027-02-01, Google/OpenAI announced; keep per-crawler rules too" },
 ];
 
 pub fn crawlers_in(categories: &[Category]) -> Vec<&'static Crawler> {
@@ -440,6 +450,11 @@ mod tests {
         assert_eq!(match_user_agent("ClaudeBot/1.0").unwrap().token, "ClaudeBot");
         assert_eq!(match_user_agent("Mozilla/5.0 (compatible; PerplexityBot/1.0)").unwrap().token, "PerplexityBot");
         assert_eq!(match_user_agent("meta-externalagent/1.1").unwrap().token, "meta-externalagent");
+        assert_eq!(match_user_agent("DuckAssistBot/1.2; (+http://duckduckgo.com/duckassistbot.html)").unwrap().token, "DuckAssistBot");
+        assert_eq!(match_user_agent("MistralAI-Index/1.0").unwrap().token, "MistralAI-Index");
+        assert_eq!(match_user_agent("MistralAI-User/1.0").unwrap().token, "MistralAI-User");
+        assert_eq!(match_user_agent("Amzn-User/1.0").unwrap().token, "Amzn-User");
+        assert_eq!(match_user_agent("Claude-Agent/1.0").unwrap().token, "Claude-Agent");
     }
 
     #[test]
@@ -486,7 +501,7 @@ mod tests {
     fn all_categories_selectable() {
         let sel = crawlers_in(&[Training, Search, UserFetch, ControlToken]);
         assert_eq!(sel.len(), CRAWLERS.len());
-        assert!(CRAWLERS.len() >= 28);
+        assert!(CRAWLERS.len() >= 40);
     }
 
     #[test]
@@ -546,7 +561,7 @@ mod tests {
 pub const AI_DOMAIN_CATEGORIES: &[(&str, &[&str])] = &[
     ("chatbots", &["chatgpt.com", "chat.openai.com", "claude.ai", "gemini.google.com",
         "copilot.microsoft.com", "www.perplexity.ai", "poe.com", "character.ai",
-        "chat.deepseek.com", "grok.com", "meta.ai"]),
+        "chat.deepseek.com", "grok.com", "meta.ai", "duck.ai"]),
     ("ai-search", &["www.perplexity.ai", "you.com", "search.brave.com", "kagi.com"]),
     ("ai-image", &["www.midjourney.com", "labs.openai.com", "firefly.adobe.com",
         "leonardo.ai", "ideogram.ai", "stability.ai"]),
@@ -581,6 +596,7 @@ mod dns_tests {
     #[test]
     fn dns_formats() {
         assert!(dns_blocklist("hosts", &["chatbots"]).contains("0.0.0.0 chatgpt.com"));
+        assert!(dns_blocklist("hosts", &["chatbots"]).contains("0.0.0.0 duck.ai"));
         assert!(dns_blocklist("dnsmasq", &[]).contains("address=/claude.ai/0.0.0.0"));
         assert!(dns_blocklist("adguard", &["ai-image"]).contains("||leonardo.ai^"));
         assert!(!dns_blocklist("hosts", &["ai-writing"]).contains("chatgpt.com"));

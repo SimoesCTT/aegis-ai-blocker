@@ -5,7 +5,7 @@
 // X-Aegis-Licence-Key and get the real site; unlicensed AI gets the decoy.
 // Discovery at /.well-known/ai-data-licence.json
 // Honest limit: user-agents can be spoofed; humans/search unaffected.
-const BLOCKED = ["gptbot","claudebot","anthropic-ai","ccbot","bytespider","amazonbot","meta-externalagent","facebookbot","diffbot","imagesiftbot","omgilibot","cohere-ai","ai2bot","mistralai-training"];
+const BLOCKED = ["gptbot","claudebot","anthropic-ai","ccbot","bytespider","amazonbot","meta-externalagent","facebookbot","diffbot","imagesiftbot","omgilibot","cohere-ai","ai2bot","mistralai-training","googleother","google-cloudvertexbot"];
 export function isBlocked(ua) { const l=(ua||"").toLowerCase(); return BLOCKED.some(b=>l.includes(b)); }
 function hash(s){let h=0xcbf29ce484222325n;for(const c of new TextEncoder().encode(s)){h^=BigInt(c);h=(h*0x100000001b3n)&0xffffffffffffffffn;}return h;}
 export function canary(seed,path){return `AEGIS-CANARY-${hash(seed).toString(16).padStart(16,"0")}-${(hash(seed+"|"+path)>>32n).toString(16).padStart(8,"0")}`;}

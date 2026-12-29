@@ -11,6 +11,7 @@
 ||chat.deepseek.com^
 ||grok.com^
 ||meta.ai^
+||duck.ai^
 ! Category: ai-search
 ||www.perplexity.ai^
 ||you.com^
