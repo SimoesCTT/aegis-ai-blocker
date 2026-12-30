@@ -3,9 +3,9 @@ use std::io::Read;
 
 fn usage() {
     println!(
-        "Aegis 1.1.0 - all-in-one AI blocker (OLYSSIPO)\n\
+        "Aegis 1.1.4 - all-in-one AI blocker (OLYSSIPO)\n\
          Usage:\n  aegis list\n  \
-         aegis robots|nginx|apache|caddy|cloudflare [--all|--training|--search|--fetch]\n  \
+         aegis robots|nginx|apache|caddy|cloudflare [--allow=training,search,user-fetch]\n  \
          aegis check-ua \"<user-agent>\"\n  \
          aegis analyse <access.log>   (or - for stdin)\n  aegis dns hosts|dnsmasq|pihole|adguard [category...]\n  aegis decoy <site-seed> [path]   (decoy page for intruders)\n  aegis decoy-robots <site-seed>\n  aegis nginx-decoy|apache-decoy|caddy-decoy [--all]\n  aegis licence-issue <secret> <site|catalogue|enterprise> <domain> <days>\n  aegis licence-verify <secret> <key> <domain>\n  aegis licence-manifest <domain> <portal-url> <contact-email>\n  \
          aegis incidents-from-log <access.log> <domain> [owner] [contact] [site-seed]\n  \
@@ -13,13 +13,28 @@ fn usage() {
          aegis evidence-verify <evidence.json>   (recompute hash chain)\n\
          Phase 3: intruders get the decoy, the evidence, and the invoice.\n\
          Packs/invoices/drafts are QUEUED for owner approval, never auto-sent.\n\
-         Default policy blocks training crawlers + control tokens and keeps\n\
-         search/user-fetch crawlers. robots.txt is voluntary; server rules\n\
+         Default policy blocks every category: training, search, user-fetch.\n\
+         The owner opens a category only by choice, e.g. --allow=user-fetch\n\
+         lets assistant-sent visitors in while training stays blocked.\n\
+         robots.txt is voluntary; server rules\n\
          enforce at your edge. No tool blocks a determined scraper perfectly."
     );
 }
 
 fn selection(args: &[String]) -> Vec<&'static Crawler> {
+    // Owner switch: --allow=search,user-fetch / --allow-search / --allow-fetch
+    let mut policy = OwnerPolicy::default();
+    let mut used = false;
+    for a in args {
+        if let Some(list) = a.strip_prefix("--allow=") {
+            for name in list.split(',') {
+                if let Some(c) = Category::parse(name.trim()) { policy.allow(c); used = true; }
+            }
+        } else if a == "--allow-training" { policy.allow(Category::Training); used = true; }
+        else if a == "--allow-search" { policy.allow(Category::Search); used = true; }
+        else if a == "--allow-fetch" || a == "--allow-user-fetch" { policy.allow(Category::UserFetch); used = true; }
+    }
+    if used { return policy.selected(); }
     if args.iter().any(|a| a == "--all") {
         crawlers_in(&[Category::Training, Category::Search, Category::UserFetch, Category::ControlToken])
     } else if args.iter().any(|a| a == "--search") {

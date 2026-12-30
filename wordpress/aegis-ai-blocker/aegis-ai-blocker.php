@@ -3,7 +3,7 @@
  * Plugin Name: Aegis All-in-One AI Blocker
  * Plugin URI: https://simoesctt.github.io/aegis-ai-blocker/
  * Description: All-in-one AI blocker: robots.txt, optional 403, and opt-in decoy mode — intruders get generated decoy content with canary tokens, humans get the real site.
- * Version: 1.1.3
+ * Version: 1.1.4
  * Author: Americo Simoes (OLYSSIPO)
  * Author URI: https://payhip.com/SimoesCTT
  * License: Source-Available Licence 1.0
@@ -73,8 +73,8 @@ function aegis_crawlers() {
 function aegis_default_options() {
     return array(
         'block_training' => 1,
-        'block_search' => 0,
-        'block_fetch' => 0,
+        'block_search' => 1,
+        'block_fetch' => 1,
         'enforce_403' => 0,
         'decoy_mode' => 0,
         'licence_secret' => '',
@@ -270,7 +270,7 @@ function aegis_settings_page() {
     ?>
     <div class="wrap">
       <h1>Aegis All-in-One AI Blocker</h1>
-      <p>Block AI training crawlers from your site. <strong>Honest limit:</strong>
+      <p>Owner switch: training, search and user-fetch are all blocked by default. Uncheck a category only where you choose to let it in, for example allow user-fetch for assistant-sent visitors while training stays blocked. The owner decides, not the crawler. <strong>Honest limit:</strong>
       robots.txt is voluntary — honest crawlers obey it, determined scrapers may
       ignore it or spoof a browser user-agent. The 403 option enforces the block
       for declared crawler user-agents.</p>

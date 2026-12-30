@@ -24,8 +24,8 @@ impl Default for App {
         Self {
             tab: Tab::Rules,
             block_training: true,
-            block_search: false,
-            block_fetch: false,
+            block_search: true,
+            block_fetch: true,
             output: String::new(),
             log_text: String::new(),
             ua_check: String::new(),
@@ -64,8 +64,8 @@ impl eframe::App for App {
             match self.tab {
                 Tab::Rules => {
                     ui.checkbox(&mut self.block_training, "Block training crawlers (GPTBot, ClaudeBot, CCBot, Bytespider...)");
-                    ui.checkbox(&mut self.block_search, "Also block AI search crawlers (costs citations)");
-                    ui.checkbox(&mut self.block_fetch, "Also block user-fetch agents (ChatGPT-User, Perplexity-User...)");
+                    ui.checkbox(&mut self.block_search, "Block AI search crawlers (uncheck to allow citations)");
+                    ui.checkbox(&mut self.block_fetch, "Block user-fetch agents (uncheck to allow assistant-sent visitors)");
                     ui.horizontal(|ui| {
                         if ui.button("robots.txt").clicked() {
                             self.output = robots_txt(&self.selected());

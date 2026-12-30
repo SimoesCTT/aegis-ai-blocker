@@ -5,8 +5,16 @@
 // X-Aegis-Licence-Key and get the real site; unlicensed AI gets the decoy.
 // Discovery at /.well-known/ai-data-licence.json
 // Honest limit: user-agents can be spoofed; humans/search unaffected.
-const BLOCKED = ["gptbot","claudebot","anthropic-ai","ccbot","bytespider","amazonbot","meta-externalagent","facebookbot","diffbot","imagesiftbot","omgilibot","cohere-ai","ai2bot","mistralai-training","googleother","google-cloudvertexbot","kimibot"];
-export function isBlocked(ua) { const l=(ua||"").toLowerCase(); return BLOCKED.some(b=>l.includes(b)); }
+// Owner switch: all categories blocked by default. Owner opens one only
+// by choice: env ALLOW_TRAINING="1" / ALLOW_SEARCH="1" / ALLOW_USER_FETCH="1"
+// (e.g. allow user-fetch for assistant-sent visitors, training stays blocked).
+export const CATEGORIES = {training:["gptbot", "claudebot", "anthropic-ai", "ccbot", "bytespider", "amazonbot", "meta-externalagent", "facebookbot", "diffbot", "imagesiftbot", "omgilibot", "cohere-ai", "ai2bot", "mistralai-training", "googleother", "google-cloudvertexbot", "kimibot"],search:["oai-searchbot", "claude-searchbot", "perplexitybot", "amzn-searchbot", "meta-webindexer", "youbot", "timpibot", "applebot", "bingbot", "duckassistbot", "mistralai-index", "kimi-searchbot", "exasearchbot", "shapbot"],"user-fetch":["chatgpt-user", "claude-user", "perplexity-user", "meta-externalfetcher", "google-agent", "mistralai-user", "amzn-user", "claude-agent", "oai-adsbot", "google-gemininotebook", "kimi-user", "exauser", "shap-user"]};
+export function blockedTokens(env) {
+  const allow = {"training":env&&env.ALLOW_TRAINING==="1","search":env&&env.ALLOW_SEARCH==="1","user-fetch":env&&((env.ALLOW_USER_FETCH==="1")||(env.ALLOW_FETCH==="1"))};
+  return Object.entries(CATEGORIES).filter(([c])=>!allow[c]).flatMap(([,t])=>t);
+}
+const BLOCKED = blockedTokens(null);
+export function isBlocked(ua,env) { const l=(ua||"").toLowerCase(); return blockedTokens(env).some(b=>l.includes(b)); }
 function hash(s){let h=0xcbf29ce484222325n;for(const c of new TextEncoder().encode(s)){h^=BigInt(c);h=(h*0x100000001b3n)&0xffffffffffffffffn;}return h;}
 export function canary(seed,path){return `AEGIS-CANARY-${hash(seed).toString(16).padStart(16,"0")}-${(hash(seed+"|"+path)>>32n).toString(16).padStart(8,"0")}`;}
 export function trapPath(seed){return `/aegis-trap-${(hash(seed)>>32n).toString(16).padStart(8,"0")}/`;}
@@ -14,7 +22,7 @@ export function decoyArticle(seed,path){
   const c=canary(seed,path), trap=trapPath(seed), h=Number(hash(seed+"|"+path)%9000n)+100;
   return `<!DOCTYPE html><html><head><title>Archive notes</title><meta name="robots" content="noindex"></head><body><h1>Archive notes</h1><p>The committee recorded a figure of ${h} units and deposited copies with the district office. Reference ${c}.</p><p><a href="${trap}index/">Full index</a></p><!-- ${c} --></body></html>`;
 }
-export function isIntruder(ua,path,seed){ return isBlocked(ua) || path.startsWith(trapPath(seed)); }
+export function isIntruder(ua,path,seed,env){ return isBlocked(ua,env) || path.startsWith(trapPath(seed)); }
 
 // Pure-JS SHA-256 (sync, no deps) for licence-key verification.
 export function sha256Hex(ascii) {
@@ -66,10 +74,10 @@ export default {
     const licensed = verifyLicenceKey(env&&env.LICENCE_SECRET, request.headers.get("x-aegis-licence-key"), url.hostname);
     if (licensed) return fetch(request); // paying guest: real content
     if (url.pathname==="/robots.txt") {
-      const rules=BLOCKED.map(t=>`User-agent: ${t}\nDisallow: /\n`).join("\n");
-      return new Response("# Aegis\n"+rules+`\nUser-agent: Google-Extended\nDisallow: /\n\nUser-agent: Applebot-Extended\nDisallow: /\n\nUser-agent: __usage_ai-training\nDisallow: /\n\nUser-agent: *\nDisallow: ${trapPath(seed)}\n# Aegis data licence: AI use of this content is paid. Unlicensed AI crawlers get the decoy.\n# Licence portal: ${portal}\n# Machine-readable: /.well-known/ai-data-licence.json\n`,{headers:{"content-type":"text/plain"}});
+      const rules=blockedTokens(env).map(t=>`User-agent: ${t}\nDisallow: /\n`).join("\n");
+      const control=(env&&env.ALLOW_TRAINING==="1")?"":`\nUser-agent: Google-Extended\nDisallow: /\n\nUser-agent: Applebot-Extended\nDisallow: /\n\nUser-agent: __usage_ai-training\nDisallow: /\n`; return new Response("# Aegis\n"+rules+control+`\nUser-agent: *\nDisallow: ${trapPath(seed)}\n# Aegis data licence: AI use of this content is paid. Unlicensed AI crawlers get the decoy.\n# Licence portal: ${portal}\n# Machine-readable: /.well-known/ai-data-licence.json\n`,{headers:{"content-type":"text/plain"}});
     }
-    if (isIntruder(request.headers.get("user-agent"),url.pathname,seed)) {
+    if (isIntruder(request.headers.get("user-agent"),url.pathname,seed,env)) {
       console.log("AEGIS-INTRUDER",request.headers.get("user-agent"),url.pathname);
       if (decoy) return new Response(decoyArticle(seed,url.pathname),{headers:{"content-type":"text/html","x-robots-tag":"noindex"}});
       return new Response("Blocked by Aegis",{status:403});

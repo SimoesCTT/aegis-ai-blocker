@@ -29,7 +29,11 @@ check('browser no match', aegis_match_user_agent('Mozilla/5.0 Firefox/128') === 
 $sel = aegis_selected_tokens(aegis_default_options());
 check('default blocks GPTBot', in_array('GPTBot', $sel, true));
 check('default includes Google-Extended', in_array('Google-Extended', $sel, true));
-check('default keeps PerplexityBot', !in_array('PerplexityBot', $sel, true));
+check('default blocks PerplexityBot', in_array('PerplexityBot', $sel, true));
+check('default blocks ChatGPT-User', in_array('ChatGPT-User', $sel, true));
+$allow_fetch = aegis_default_options(); $allow_fetch['block_fetch'] = 0;
+$sel_allow = aegis_selected_tokens($allow_fetch);
+check('owner allow user-fetch', !in_array('ChatGPT-User', $sel_allow, true) && in_array('GPTBot', $sel_allow, true) && in_array('PerplexityBot', $sel_allow, true));
 $robots = aegis_robots_txt("User-agent: *\nDisallow: /wp-admin/\n");
 check('robots has GPTBot rule', strpos($robots, "User-agent: GPTBot\nDisallow: /") !== false);
 check('robots keeps existing', strpos($robots, '/wp-admin/') !== false);

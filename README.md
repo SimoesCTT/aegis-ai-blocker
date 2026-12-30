@@ -93,14 +93,14 @@ Aegis raises the cost and shows you the evidence.
 
 Blocking AI *search* crawlers (OAI-SearchBot, PerplexityBot) costs citations
 in AI answers; blocking *training* crawlers costs nothing in search. The
-default policy blocks training + control tokens and keeps search/user-fetch.
+default policy (1.1.4 owner switch) blocks training, search and user-fetch; the owner opens a category only by choice, e.g. `aegis robots --allow=user-fetch` lets assistant-sent visitors in while training stays blocked.
 
 ## Usage
 
 ```sh
 aegis list                      # 47 known AI crawlers/tokens
 aegis robots > robots.txt       # default policy
-aegis robots --all              # block every AI crawler
+aegis robots --allow=user-fetch # owner switch: allow one category only
 aegis nginx                     # edge rules (also: apache, caddy, cloudflare)
 aegis check-ua "Mozilla/5.0 (compatible; GPTBot/1.2)"
 aegis analyse /var/log/nginx/access.log

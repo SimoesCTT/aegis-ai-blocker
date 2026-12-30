@@ -29,10 +29,9 @@ your site, what they took, and whether they fetched robots.txt first.</p>
 
 <div class="box">
 <h2>Free robots.txt generator</h2>
-<p>Blocks AI training crawlers and the Google-Extended / Applebot-Extended
-control tokens, keeps AI search crawlers so assistants can still cite you.</p>
-<button onclick="gen(false)">Training only (recommended)</button>
-<button onclick="gen(true)">Block everything AI</button>
+<p>Owner switch: training, search and user-fetch are all blocked by default. Uncheck a category only where you choose to let it in, for example allow user-fetch for assistant-sent visitors while training stays blocked.</p>
+<button onclick="gen(true)">Block everything AI (default)</button>
+<button onclick="gen(false)">Allow search + user-fetch</button>
 <button onclick="navigator.clipboard.writeText(document.getElementById('out').value)">Copy</button>
 <button onclick="dl()">Download robots.txt</button>
 <div id="pickers" style="columns:2"></div>
@@ -75,7 +74,7 @@ list.map(t=>"\nUser-agent: "+t+"\nDisallow: /\n").join("");
 const pick=document.getElementById('pickers');
 TRAINING.concat(EXTRA).forEach(t=>{
   const l=document.createElement('label'); l.style.display='block';
-  l.innerHTML='<input type="checkbox" value="'+t+'" '+(TRAINING.includes(t)?'checked':'')+'> '+t;
+  l.innerHTML='<input type="checkbox" value="'+t+'" '+'checked'+'> '+t;
   l.querySelector('input').onchange=genPicked; pick.appendChild(l);
 });
 function genPicked(){

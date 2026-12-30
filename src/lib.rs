@@ -115,11 +115,34 @@ pub fn crawlers_in(categories: &[Category]) -> Vec<&'static Crawler> {
     CRAWLERS.iter().filter(|c| categories.contains(&c.category)).collect()
 }
 
-/// Default policy: block training + control tokens, keep search/user-fetch
-/// (blocking those costs citations and assistant visibility). The owner
-/// chooses; Aegis generates rules for any selection.
+/// Owner-controlled category switch. Every category is blocked by
+/// default; the site owner may explicitly allow training, search or
+/// user-fetch (e.g. allow user-fetch for assistant-sent visitors while
+/// still refusing training). Control tokens follow training: they are
+/// only dropped when the owner allows training.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct OwnerPolicy {
+    pub allow_training: bool,
+    pub allow_search: bool,
+    pub allow_user_fetch: bool,
+}
+impl OwnerPolicy {
+    pub fn allow(&mut self, c: Category) {
+        match c { Training=>self.allow_training=true, Search=>self.allow_search=true,
+                  UserFetch=>self.allow_user_fetch=true, ControlToken=>self.allow_training=true }
+    }
+    pub fn allows(&self, c: Category) -> bool {
+        match c { Training|ControlToken=>self.allow_training, Search=>self.allow_search, UserFetch=>self.allow_user_fetch }
+    }
+    pub fn blocked_categories(&self) -> Vec<Category> {
+        [Training,Search,UserFetch,ControlToken].into_iter().filter(|c|!self.allows(*c)).collect()
+    }
+    pub fn selected(&self) -> Vec<&'static Crawler> { crawlers_in(&self.blocked_categories()) }
+}
+/// Default policy: block every category. Owner opens a category only
+/// by explicit choice (see OwnerPolicy / --allow=...).
 pub fn default_categories() -> Vec<Category> {
-    vec![Training, ControlToken]
+    OwnerPolicy::default().blocked_categories()
 }
 
 /// Match a user-agent string to a known AI crawler (case-insensitive
@@ -495,7 +518,8 @@ mod tests {
         assert!(r.contains("User-agent: GPTBot\nDisallow: /"));
         assert!(r.contains("User-agent: Google-Extended"));
         assert!(r.contains("User-agent: CCBot"));
-        assert!(!r.contains("User-agent: PerplexityBot"), "search kept by default");
+        assert!(r.contains("User-agent: PerplexityBot"), "search blocked by default");
+        assert!(r.contains("User-agent: ChatGPT-User"), "user-fetch blocked by default");
     }
 
     #[test]
@@ -509,6 +533,21 @@ mod tests {
         assert!(apache_config(&sel).contains("[F,L]"));
         assert!(caddy_config(&sel).contains("403"));
         assert!(cloudflare_worker(&sel).contains("status: 403"));
+    }
+
+    #[test]
+    fn owner_switch_allows_only_chosen_category() {
+        let mut p = OwnerPolicy::default();
+        assert_eq!(p.selected().len(), CRAWLERS.len(), "all blocked by default");
+        p.allow(UserFetch);
+        let r = robots_txt(&p.selected());
+        assert!(!r.contains("User-agent: ChatGPT-User"));
+        assert!(!r.contains("User-agent: Perplexity-User"));
+        assert!(r.contains("User-agent: GPTBot"), "training still blocked");
+        assert!(r.contains("User-agent: PerplexityBot"), "search still blocked");
+        let mut p2 = OwnerPolicy::default(); p2.allow(Search);
+        assert!(!robots_txt(&p2.selected()).contains("User-agent: PerplexityBot"));
+        assert!(robots_txt(&p2.selected()).contains("User-agent: ChatGPT-User"));
     }
 
     #[test]
@@ -688,7 +727,9 @@ mod decoy_tests {
         assert_eq!(route_request("GPTBot/1.2","/a","s",&sel,0), Route::Intruder);
         assert_eq!(route_request("Mozilla/5.0 Firefox/128","/a","s",&sel,0), Route::Visitor);
         assert_eq!(route_request("Googlebot/2.1","/a","s",&sel,0), Route::Visitor);
-        assert_eq!(route_request("PerplexityBot/1.0","/a","s",&sel,0), Route::Visitor);
+        assert_eq!(route_request("PerplexityBot/1.0","/a","s",&sel,0), Route::Intruder); // search blocked by default
+        let mut pol=OwnerPolicy::default(); pol.allow(Search);
+        assert_eq!(route_request("PerplexityBot/1.0","/a","s",&pol.selected(),0), Route::Visitor); // owner allowed search
         assert_eq!(route_request("Mozilla/5.0 Chrome/120",&trap_path("s"),"s",&sel,0), Route::Intruder);
         assert_eq!(route_request("Mozilla/5.0 Chrome/120","/a","s",&sel,80), Route::Intruder);
         assert_eq!(route_request("Mozilla/5.0 Chrome/120","/a","s",&sel,10), Route::Visitor);
