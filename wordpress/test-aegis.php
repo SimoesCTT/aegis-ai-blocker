@@ -21,7 +21,7 @@ require __DIR__ . '/aegis-ai-blocker/aegis-ai-blocker.php';
 $fail = 0;
 function check($name, $cond) { global $fail; echo ($cond ? "PASS" : "FAIL") . " $name\n"; if (!$cond) $fail++; }
 
-check('40 crawlers', count(aegis_crawlers()) === 40);
+check('47 crawlers', count(aegis_crawlers()) === 47);
 check('GPTBot match', aegis_match_user_agent('Mozilla/5.0 (compatible; GPTBot/1.2)') === 'GPTBot');
 check('longest wins', aegis_match_user_agent('Claude-SearchBot/1.0') === 'Claude-SearchBot');
 check('control token no match', aegis_match_user_agent('Applebot-Extended') === null);
@@ -35,7 +35,11 @@ check('robots has GPTBot rule', strpos($robots, "User-agent: GPTBot\nDisallow: /
 check('robots keeps existing', strpos($robots, '/wp-admin/') !== false);
 $GLOBALS['opts']['aegis_options'] = array('block_training' => 1, 'block_search' => 1, 'block_fetch' => 1, 'enforce_403' => 1);
 $sel2 = aegis_selected_tokens(aegis_options());
-check('all selected = 40', count($sel2) === 40);
+check('all selected = 47', count($sel2) === 47);
+check('KimiBot match', aegis_match_user_agent('KimiBot/1.0') === 'KimiBot');
+check('Kimi-SearchBot not KimiBot', aegis_match_user_agent('Kimi-SearchBot/1.0') === 'Kimi-SearchBot');
+check('ExaSearchBot match', aegis_match_user_agent('ExaSearchBot/1.0') === 'ExaSearchBot');
+check('ShapBot match', aegis_match_user_agent('ShapBot/0.1.0') === 'ShapBot');
 $opts=aegis_default_options();
 check('decoy intruder GPTBot', aegis_is_intruder('GPTBot/1.2','/a',$opts));
 check('decoy visitor human', !aegis_is_intruder('Mozilla/5.0 Firefox/128','/a',$opts));

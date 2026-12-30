@@ -18,7 +18,7 @@ const AEGIS_RULES = [
     textMarkers: ['Try AI', 'Ask AI', 'AI-powered', 'Powered by AI', 'Chat with AI'] },
 ];
 const AI_DOMAINS = ['chatgpt.com','claude.ai','gemini.google.com','copilot.microsoft.com',
-  'perplexity.ai','duck.ai','poe.com','character.ai','midjourney.com','leonardo.ai','ideogram.ai'];
+  'perplexity.ai','duck.ai','kimi.com','exa.ai','parallel.ai','poe.com','character.ai','midjourney.com','leonardo.ai','ideogram.ai'];
 function hostMatches(host, patterns) {
   if (!patterns.length) return true;
   return patterns.some(p => host.includes(p));

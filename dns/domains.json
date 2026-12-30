@@ -11,13 +11,16 @@
     "chat.deepseek.com",
     "grok.com",
     "meta.ai",
-    "duck.ai"
+    "duck.ai",
+    "kimi.com"
   ],
   "ai-search": [
     "www.perplexity.ai",
     "you.com",
     "search.brave.com",
-    "kagi.com"
+    "kagi.com",
+    "exa.ai",
+    "parallel.ai"
   ],
   "ai-image": [
     "www.midjourney.com",

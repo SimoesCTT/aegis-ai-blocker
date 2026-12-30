@@ -5,7 +5,7 @@
 // X-Aegis-Licence-Key and get the real site; unlicensed AI gets the decoy.
 // Discovery at /.well-known/ai-data-licence.json
 // Honest limit: user-agents can be spoofed; humans/search unaffected.
-const BLOCKED = ["gptbot","claudebot","anthropic-ai","ccbot","bytespider","amazonbot","meta-externalagent","facebookbot","diffbot","imagesiftbot","omgilibot","cohere-ai","ai2bot","mistralai-training","googleother","google-cloudvertexbot"];
+const BLOCKED = ["gptbot","claudebot","anthropic-ai","ccbot","bytespider","amazonbot","meta-externalagent","facebookbot","diffbot","imagesiftbot","omgilibot","cohere-ai","ai2bot","mistralai-training","googleother","google-cloudvertexbot","kimibot"];
 export function isBlocked(ua) { const l=(ua||"").toLowerCase(); return BLOCKED.some(b=>l.includes(b)); }
 function hash(s){let h=0xcbf29ce484222325n;for(const c of new TextEncoder().encode(s)){h^=BigInt(c);h=(h*0x100000001b3n)&0xffffffffffffffffn;}return h;}
 export function canary(seed,path){return `AEGIS-CANARY-${hash(seed).toString(16).padStart(16,"0")}-${(hash(seed+"|"+path)>>32n).toString(16).padStart(8,"0")}`;}
@@ -67,7 +67,7 @@ export default {
     if (licensed) return fetch(request); // paying guest: real content
     if (url.pathname==="/robots.txt") {
       const rules=BLOCKED.map(t=>`User-agent: ${t}\nDisallow: /\n`).join("\n");
-      return new Response("# Aegis\n"+rules+`\nUser-agent: Google-Extended\nDisallow: /\n\nUser-agent: Applebot-Extended\nDisallow: /\n\nUser-agent: *\nDisallow: ${trapPath(seed)}\n# Aegis data licence: AI use of this content is paid. Unlicensed AI crawlers get the decoy.\n# Licence portal: ${portal}\n# Machine-readable: /.well-known/ai-data-licence.json\n`,{headers:{"content-type":"text/plain"}});
+      return new Response("# Aegis\n"+rules+`\nUser-agent: Google-Extended\nDisallow: /\n\nUser-agent: Applebot-Extended\nDisallow: /\n\nUser-agent: __usage_ai-training\nDisallow: /\n\nUser-agent: *\nDisallow: ${trapPath(seed)}\n# Aegis data licence: AI use of this content is paid. Unlicensed AI crawlers get the decoy.\n# Licence portal: ${portal}\n# Machine-readable: /.well-known/ai-data-licence.json\n`,{headers:{"content-type":"text/plain"}});
     }
     if (isIntruder(request.headers.get("user-agent"),url.pathname,seed)) {
       console.log("AEGIS-INTRUDER",request.headers.get("user-agent"),url.pathname);

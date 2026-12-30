@@ -102,6 +102,13 @@ pub const CRAWLERS: &[Crawler] = &[
     Crawler { token: "Google-CloudVertexBot", operator: "Google", category: Training, honours_robots: true, note: "Crawls a site at its owner's request to build Vertex AI Agents; allow it if you run one" },
     Crawler { token: "Google-GeminiNotebook", operator: "Google", category: UserFetch, honours_robots: false, note: "Fetches pages a user adds as Gemini Notebook sources; user-triggered fetchers generally ignore robots.txt" },
     Crawler { token: "__usage_ai-training", operator: "IETF aipref draft", category: ControlToken, honours_robots: true, note: "Shared training-preference signal (draft, not a crawler): recognised by Anthropic since 2026-10-30, Microsoft from 2027-02-01, Google/OpenAI announced; keep per-crawler rules too" },
+    Crawler { token: "KimiBot", operator: "Moonshot AI", category: Training, honours_robots: true, note: "Crawls content that may train Kimi foundation models; independent of Kimi search" },
+    Crawler { token: "Kimi-SearchBot", operator: "Moonshot AI", category: Search, honours_robots: true, note: "Builds Kimi search index; blocking removes site from Kimi search results" },
+    Crawler { token: "Kimi-User", operator: "Moonshot AI", category: UserFetch, honours_robots: false, note: "Fetches pages for a Kimi user; operator states robots.txt may not directly apply" },
+    Crawler { token: "ExaSearchBot", operator: "Exa", category: Search, honours_robots: true, note: "Indexes pages for Exa AI search; requests signed with Web Bot Auth, no static IP ranges" },
+    Crawler { token: "ExaUser", operator: "Exa", category: UserFetch, honours_robots: false, note: "Retrieves a page on demand for an Exa user/app; operator states robots.txt may not apply" },
+    Crawler { token: "ShapBot", operator: "Parallel Web Systems", category: Search, honours_robots: true, note: "Builds Parallel search index for AI apps; honours Crawl-delay, signed with Web Bot Auth" },
+    Crawler { token: "Shap-User", operator: "Parallel Web Systems", category: UserFetch, honours_robots: false, note: "Fetches pages for a Parallel user; operator states it is for visibility, not robots.txt control" },
 ];
 
 pub fn crawlers_in(categories: &[Category]) -> Vec<&'static Crawler> {
@@ -455,6 +462,13 @@ mod tests {
         assert_eq!(match_user_agent("MistralAI-User/1.0").unwrap().token, "MistralAI-User");
         assert_eq!(match_user_agent("Amzn-User/1.0").unwrap().token, "Amzn-User");
         assert_eq!(match_user_agent("Claude-Agent/1.0").unwrap().token, "Claude-Agent");
+        assert_eq!(match_user_agent("Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; KimiBot/1.0").unwrap().token, "KimiBot");
+        assert_eq!(match_user_agent("Kimi-SearchBot/1.0").unwrap().token, "Kimi-SearchBot");
+        assert_eq!(match_user_agent("Kimi-User/1.0").unwrap().token, "Kimi-User");
+        assert_eq!(match_user_agent("Mozilla/5.0 (compatible; ExaSearchBot/1.0)").unwrap().token, "ExaSearchBot");
+        assert_eq!(match_user_agent("Mozilla/5.0 (compatible; ExaUser/1.0)").unwrap().token, "ExaUser");
+        assert_eq!(match_user_agent("Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ShapBot/0.1.0").unwrap().token, "ShapBot");
+        assert_eq!(match_user_agent("Shap-User/0.1.0").unwrap().token, "Shap-User");
     }
 
     #[test]
@@ -501,7 +515,7 @@ mod tests {
     fn all_categories_selectable() {
         let sel = crawlers_in(&[Training, Search, UserFetch, ControlToken]);
         assert_eq!(sel.len(), CRAWLERS.len());
-        assert!(CRAWLERS.len() >= 40);
+        assert_eq!(CRAWLERS.len(), 47);
     }
 
     #[test]

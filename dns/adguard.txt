@@ -12,11 +12,14 @@
 ||grok.com^
 ||meta.ai^
 ||duck.ai^
+||kimi.com^
 ! Category: ai-search
 ||www.perplexity.ai^
 ||you.com^
 ||search.brave.com^
 ||kagi.com^
+||exa.ai^
+||parallel.ai^
 ! Category: ai-image
 ||www.midjourney.com^
 ||openai.com^

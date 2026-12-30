@@ -5,8 +5,8 @@ object AegisData {
     val categories: Map<String, List<String>> = linkedMapOf(
         "chatbots" to listOf("chatgpt.com", "chat.openai.com", "claude.ai", "gemini.google.com",
             "copilot.microsoft.com", "www.perplexity.ai", "poe.com", "character.ai",
-            "chat.deepseek.com", "grok.com", "meta.ai", "duck.ai"),
-        "ai-search" to listOf("www.perplexity.ai", "you.com", "search.brave.com", "kagi.com"),
+            "chat.deepseek.com", "grok.com", "meta.ai", "duck.ai", "kimi.com"),
+        "ai-search" to listOf("www.perplexity.ai", "you.com", "search.brave.com", "kagi.com", "exa.ai", "parallel.ai"),
         "ai-image" to listOf("www.midjourney.com", "labs.openai.com", "firefly.adobe.com",
             "leonardo.ai", "ideogram.ai", "stability.ai"),
         "ai-writing" to listOf("www.jasper.ai", "copy.ai", "writesonic.com", "grammarly.com", "quillbot.com"),

@@ -12,11 +12,14 @@
 0.0.0.0 grok.com
 0.0.0.0 meta.ai
 0.0.0.0 duck.ai
+0.0.0.0 kimi.com
 # Category: ai-search
 0.0.0.0 www.perplexity.ai
 0.0.0.0 you.com
 0.0.0.0 search.brave.com
 0.0.0.0 kagi.com
+0.0.0.0 exa.ai
+0.0.0.0 parallel.ai
 # Category: ai-image
 0.0.0.0 www.midjourney.com
 0.0.0.0 openai.com
