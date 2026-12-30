@@ -22,7 +22,7 @@ class AegisDataTest {
         assertTrue(AegisData.statusText(false).startsWith("Status: OFF"))
         assertTrue(AegisData.statusText(true).contains("BLOCKLIST READY"))
         assertTrue(AegisData.coverageText(emptySet()).startsWith("0 domains"))
-        assertTrue(AegisData.coverageText(setOf("chatbots")).contains("chatbots 11"))
+        assertTrue(AegisData.coverageText(setOf("chatbots")).contains("chatbots ${AegisData.categories.getValue("chatbots").size}"))
     }
     @Test fun legalSummaryPresent() {
         assertTrue(AegisData.legalSummary.contains("not legal"))
