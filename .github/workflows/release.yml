@@ -118,23 +118,28 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: windows-latest, label: windows-x86_64, ext: .exe, target: x86_64-pc-windows-msvc }
-          - { os: macos-latest, label: macos-arm64, ext: '', target: aarch64-apple-darwin }
-          - { os: macos-latest, label: macos-x86_64, ext: '', target: x86_64-apple-darwin }
+          - { os: windows-latest, label: windows-x86_64, ext: .exe, targets: 'x86_64-pc-windows-msvc:windows-x86_64:.exe' }
+          # One macOS job builds BOTH Apple targets: macos-latest runners are
+          # arm64 hardware, and a separate arm64 matrix job starved in the
+          # runner queue while the x86_64 job completed (v1.1.4 asset gap).
+          - { os: macos-latest, label: macos, ext: '', targets: 'aarch64-apple-darwin:macos-arm64: x86_64-apple-darwin:macos-x86_64:' }
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: ${{ matrix.target }}
+          targets: aarch64-apple-darwin,x86_64-apple-darwin,x86_64-pc-windows-msvc
       - name: Test and build GUI + CLI
         shell: bash
         run: |
-          cargo test --release --target ${{ matrix.target }}
-          cargo build --release --target ${{ matrix.target }}
-          cargo build --release --manifest-path gui/Cargo.toml --target ${{ matrix.target }}
           mkdir -p dist
-          cp "target/${{ matrix.target }}/release/aegis${{ matrix.ext }}" "dist/aegis-${{ matrix.label }}${{ matrix.ext }}"
-          cp "gui/target/${{ matrix.target }}/release/aegis-gui${{ matrix.ext }}" "dist/aegis-gui-${{ matrix.label }}${{ matrix.ext }}"
+          for spec in ${{ matrix.targets }}; do
+            target="${spec%%:*}"; rest="${spec#*:}"; label="${rest%%:*}"; ext="${rest#*:}"
+            cargo test --release --target "$target"
+            cargo build --release --target "$target"
+            cargo build --release --manifest-path gui/Cargo.toml --target "$target"
+            cp "target/$target/release/aegis$ext" "dist/aegis-$label$ext"
+            cp "gui/target/$target/release/aegis-gui$ext" "dist/aegis-gui-$label$ext"
+          done
           ls -lh dist/
       - uses: actions/upload-artifact@v4
         with:
