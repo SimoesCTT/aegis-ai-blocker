@@ -13,6 +13,7 @@
 0.0.0.0 meta.ai
 0.0.0.0 duck.ai
 0.0.0.0 kimi.com
+0.0.0.0 manus.im
 # Category: ai-search
 0.0.0.0 www.perplexity.ai
 0.0.0.0 you.com
@@ -38,3 +39,4 @@
 0.0.0.0 api.openai.com
 0.0.0.0 api.anthropic.com
 0.0.0.0 generativelanguage.googleapis.com
+0.0.0.0 firecrawl.dev

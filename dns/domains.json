@@ -12,7 +12,8 @@
     "grok.com",
     "meta.ai",
     "duck.ai",
-    "kimi.com"
+    "kimi.com",
+    "manus.im"
   ],
   "ai-search": [
     "www.perplexity.ai",
@@ -41,6 +42,7 @@
   "ai-trackers": [
     "api.openai.com",
     "api.anthropic.com",
-    "generativelanguage.googleapis.com"
+    "generativelanguage.googleapis.com",
+    "firecrawl.dev"
   ]
 }

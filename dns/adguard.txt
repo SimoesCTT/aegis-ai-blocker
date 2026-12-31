@@ -13,6 +13,7 @@
 ||meta.ai^
 ||duck.ai^
 ||kimi.com^
+||manus.im^
 ! Category: ai-search
 ||www.perplexity.ai^
 ||you.com^
@@ -38,3 +39,4 @@
 ||api.openai.com^
 ||api.anthropic.com^
 ||generativelanguage.googleapis.com^
+||firecrawl.dev^

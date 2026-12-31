@@ -109,6 +109,11 @@ pub const CRAWLERS: &[Crawler] = &[
     Crawler { token: "ExaUser", operator: "Exa", category: UserFetch, honours_robots: false, note: "Retrieves a page on demand for an Exa user/app; operator states robots.txt may not apply" },
     Crawler { token: "ShapBot", operator: "Parallel Web Systems", category: Search, honours_robots: true, note: "Builds Parallel search index for AI apps; honours Crawl-delay, signed with Web Bot Auth" },
     Crawler { token: "Shap-User", operator: "Parallel Web Systems", category: UserFetch, honours_robots: false, note: "Fetches pages for a Parallel user; operator states it is for visibility, not robots.txt control" },
+    Crawler { token: "FirecrawlAgent", operator: "Firecrawl", category: UserFetch, honours_robots: true, note: "Extracts pages for Firecrawl API customers; operator documents this robots.txt token (crawls honour it, Enterprise override exists) and warns it is not necessarily the User-Agent header sent" },
+    Crawler { token: "Bravebot", operator: "Brave", category: Search, honours_robots: false, note: "Observed Brave Search crawler user-agent feeding Brave AI Answers; Brave documents no token of its own and says its crawler follows Googlebot rules, so a server rule is the separate switch" },
+    Crawler { token: "Manus-User", operator: "Manus", category: UserFetch, honours_robots: false, note: "Manus cloud-browser agent acting for a user; observed token, requests signed with Web Bot Auth, robots behaviour not documented by operator" },
+    Crawler { token: "GoogleAgent-URLContext", operator: "Google", category: UserFetch, honours_robots: true, note: "Reported token for Gemini API URL-context fetches; Google does not document the token but states the tool adheres to robots.txt policies" },
+    Crawler { token: "AzureAI-SearchBot", operator: "Microsoft (attributed)", category: Search, honours_robots: false, note: "AI search crawler name seen in logs and bot directories; Microsoft publishes no documentation for it, so attribution and robots behaviour are unconfirmed" },
 ];
 
 pub fn crawlers_in(categories: &[Category]) -> Vec<&'static Crawler> {
@@ -492,6 +497,11 @@ mod tests {
         assert_eq!(match_user_agent("Mozilla/5.0 (compatible; ExaUser/1.0)").unwrap().token, "ExaUser");
         assert_eq!(match_user_agent("Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ShapBot/0.1.0").unwrap().token, "ShapBot");
         assert_eq!(match_user_agent("Shap-User/0.1.0").unwrap().token, "Shap-User");
+        assert_eq!(match_user_agent("Mozilla/5.0 (compatible; FirecrawlAgent/1.0; +https://firecrawl.dev/bot)").unwrap().token, "FirecrawlAgent");
+        assert_eq!(match_user_agent("Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Bravebot/1.0; +https://search.brave.com/help/brave-search-crawler)").unwrap().token, "Bravebot");
+        assert_eq!(match_user_agent("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/156.0.0.0 Safari/537.36; Manus-User/1.0").unwrap().token, "Manus-User");
+        assert_eq!(match_user_agent("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko; compatible; GoogleAgent-URLContext) Chrome/158.0.0.0 Safari/537.36").unwrap().token, "GoogleAgent-URLContext");
+        assert_eq!(match_user_agent("Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; AzureAI-SearchBot/1.0;").unwrap().token, "AzureAI-SearchBot");
     }
 
     #[test]
@@ -554,7 +564,7 @@ mod tests {
     fn all_categories_selectable() {
         let sel = crawlers_in(&[Training, Search, UserFetch, ControlToken]);
         assert_eq!(sel.len(), CRAWLERS.len());
-        assert_eq!(CRAWLERS.len(), 47);
+        assert_eq!(CRAWLERS.len(), 52);
     }
 
     #[test]

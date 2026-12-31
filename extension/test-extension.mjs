@@ -16,6 +16,8 @@ check('non-ai domain', !isAiDomain('example.com'));
 check('kimi ai domain', isAiDomain('www.kimi.com'));
 check('exa ai domain', isAiDomain('exa.ai'));
 check('parallel ai domain', isAiDomain('parallel.ai'));
+check('manus ai domain', isAiDomain('manus.im'));
+check('firecrawl ai domain', isAiDomain('www.firecrawl.dev'));
 check('text marker', textMarkerHit('Try AI writing today', ['Try AI']));
 check('rules have selectors', AEGIS_RULES.every(r => r.selectors.length > 0));
 for (const f of ['manifest.json', 'manifest.firefox.json']) {
