@@ -21,6 +21,8 @@ search.brave.com
 kagi.com
 exa.ai
 parallel.ai
+linkup.so
+octen.ai
 # Category: ai-image
 www.midjourney.com
 openai.com
@@ -40,3 +42,4 @@ api.openai.com
 api.anthropic.com
 generativelanguage.googleapis.com
 firecrawl.dev
+tavily.com

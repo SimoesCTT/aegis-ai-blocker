@@ -21,7 +21,7 @@ require __DIR__ . '/aegis-ai-blocker/aegis-ai-blocker.php';
 $fail = 0;
 function check($name, $cond) { global $fail; echo ($cond ? "PASS" : "FAIL") . " $name\n"; if (!$cond) $fail++; }
 
-check('52 crawlers', count(aegis_crawlers()) === 52);
+check('58 crawlers', count(aegis_crawlers()) === 58);
 check('GPTBot match', aegis_match_user_agent('Mozilla/5.0 (compatible; GPTBot/1.2)') === 'GPTBot');
 check('longest wins', aegis_match_user_agent('Claude-SearchBot/1.0') === 'Claude-SearchBot');
 check('control token no match', aegis_match_user_agent('Applebot-Extended') === null);
@@ -39,7 +39,7 @@ check('robots has GPTBot rule', strpos($robots, "User-agent: GPTBot\nDisallow: /
 check('robots keeps existing', strpos($robots, '/wp-admin/') !== false);
 $GLOBALS['opts']['aegis_options'] = array('block_training' => 1, 'block_search' => 1, 'block_fetch' => 1, 'enforce_403' => 1);
 $sel2 = aegis_selected_tokens(aegis_options());
-check('all selected = 52', count($sel2) === 52);
+check('all selected = 58', count($sel2) === 58);
 check('KimiBot match', aegis_match_user_agent('KimiBot/1.0') === 'KimiBot');
 check('Kimi-SearchBot not KimiBot', aegis_match_user_agent('Kimi-SearchBot/1.0') === 'Kimi-SearchBot');
 check('ExaSearchBot match', aegis_match_user_agent('ExaSearchBot/1.0') === 'ExaSearchBot');
@@ -49,6 +49,12 @@ check('Bravebot match', aegis_match_user_agent('compatible; Bravebot/1.0') === '
 check('Manus-User match', aegis_match_user_agent('Chrome/156.0.0.0 Safari/537.36; Manus-User/1.0') === 'Manus-User');
 check('GoogleAgent-URLContext match', aegis_match_user_agent('compatible; GoogleAgent-URLContext') === 'GoogleAgent-URLContext');
 check('AzureAI-SearchBot match', aegis_match_user_agent('compatible; AzureAI-SearchBot/1.0;') === 'AzureAI-SearchBot');
+check('LinkupBot match', aegis_match_user_agent('LinkupBot/1.0') === 'LinkupBot');
+check('Linkup-User match', aegis_match_user_agent('Linkup-User/1.0') === 'Linkup-User');
+check('Kagibot match', aegis_match_user_agent('compatible; Kagibot/1.0') === 'Kagibot');
+check('OctenSearchBot match', aegis_match_user_agent('compatible; OctenSearchBot/1.0') === 'OctenSearchBot');
+check('TavilyBot match', aegis_match_user_agent('compatible; TavilyBot/1.0') === 'TavilyBot');
+check('DeepSeekBot match', aegis_match_user_agent('compatible; DeepSeekBot/1.0') === 'DeepSeekBot');
 $opts=aegis_default_options();
 check('decoy intruder GPTBot', aegis_is_intruder('GPTBot/1.2','/a',$opts));
 check('decoy visitor human', !aegis_is_intruder('Mozilla/5.0 Firefox/128','/a',$opts));

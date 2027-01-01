@@ -18,6 +18,10 @@ check('exa ai domain', isAiDomain('exa.ai'));
 check('parallel ai domain', isAiDomain('parallel.ai'));
 check('manus ai domain', isAiDomain('manus.im'));
 check('firecrawl ai domain', isAiDomain('www.firecrawl.dev'));
+check('kagi ai domain', isAiDomain('kagi.com'));
+check('linkup ai domain', isAiDomain('linkup.so'));
+check('octen ai domain', isAiDomain('octen.ai'));
+check('tavily ai domain', isAiDomain('tavily.com'));
 check('text marker', textMarkerHit('Try AI writing today', ['Try AI']));
 check('rules have selectors', AEGIS_RULES.every(r => r.selectors.length > 0));
 for (const f of ['manifest.json', 'manifest.firefox.json']) {

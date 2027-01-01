@@ -21,6 +21,8 @@
 0.0.0.0 kagi.com
 0.0.0.0 exa.ai
 0.0.0.0 parallel.ai
+0.0.0.0 linkup.so
+0.0.0.0 octen.ai
 # Category: ai-image
 0.0.0.0 www.midjourney.com
 0.0.0.0 openai.com
@@ -40,3 +42,4 @@
 0.0.0.0 api.anthropic.com
 0.0.0.0 generativelanguage.googleapis.com
 0.0.0.0 firecrawl.dev
+0.0.0.0 tavily.com

@@ -114,6 +114,12 @@ pub const CRAWLERS: &[Crawler] = &[
     Crawler { token: "Manus-User", operator: "Manus", category: UserFetch, honours_robots: false, note: "Manus cloud-browser agent acting for a user; observed token, requests signed with Web Bot Auth, robots behaviour not documented by operator" },
     Crawler { token: "GoogleAgent-URLContext", operator: "Google", category: UserFetch, honours_robots: true, note: "Reported token for Gemini API URL-context fetches; Google does not document the token but states the tool adheres to robots.txt policies" },
     Crawler { token: "AzureAI-SearchBot", operator: "Microsoft (attributed)", category: Search, honours_robots: false, note: "AI search crawler name seen in logs and bot directories; Microsoft publishes no documentation for it, so attribution and robots behaviour are unconfirmed" },
+    Crawler { token: "LinkupBot", operator: "Linkup", category: Search, honours_robots: true, note: "Builds Linkup search index powering search and web grounding for AI applications; operator states it respects robots.txt and publishes IP ranges" },
+    Crawler { token: "Linkup-User", operator: "Linkup", category: UserFetch, honours_robots: false, note: "Fetches a single page on demand for a Linkup API application; operator makes no robots.txt statement for this fetcher" },
+    Crawler { token: "Kagibot", operator: "Kagi", category: Search, honours_robots: true, note: "Kagi search crawler; honours rules naming Kagibot, and falls back to Googlebot rules when no Kagibot group exists, so name it explicitly" },
+    Crawler { token: "OctenSearchBot", operator: "Octen", category: Search, honours_robots: true, note: "Indexes public pages for Octen AI search; operator states it respects robots.txt and signs requests with Web Bot Auth" },
+    Crawler { token: "TavilyBot", operator: "Tavily (reported)", category: UserFetch, honours_robots: false, note: "Reported token for Tavily search-API fetches for AI agents; Tavily publishes no crawler documentation naming it, so robots behaviour is unconfirmed" },
+    Crawler { token: "DeepSeekBot", operator: "DeepSeek (reported)", category: Training, honours_robots: false, note: "Reported DeepSeek training/search crawler name in public registries; DeepSeek publishes no crawler token or IP list, and registries report robots non-compliance" },
 ];
 
 pub fn crawlers_in(categories: &[Category]) -> Vec<&'static Crawler> {
@@ -502,6 +508,12 @@ mod tests {
         assert_eq!(match_user_agent("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/156.0.0.0 Safari/537.36; Manus-User/1.0").unwrap().token, "Manus-User");
         assert_eq!(match_user_agent("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko; compatible; GoogleAgent-URLContext) Chrome/158.0.0.0 Safari/537.36").unwrap().token, "GoogleAgent-URLContext");
         assert_eq!(match_user_agent("Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; AzureAI-SearchBot/1.0;").unwrap().token, "AzureAI-SearchBot");
+        assert_eq!(match_user_agent("LinkupBot/1.0 (LinkupBot for web indexing; https://www.linkup.so/bot; bot@linkup.so)").unwrap().token, "LinkupBot");
+        assert_eq!(match_user_agent("Linkup-User/1.0").unwrap().token, "Linkup-User");
+        assert_eq!(match_user_agent("Mozilla/5.0 (compatible; Kagibot/1.0; +https://kagi.com/bot)").unwrap().token, "Kagibot");
+        assert_eq!(match_user_agent("Mozilla/5.0 (compatible; OctenSearchBot/1.0; +https://crawler.octen.ai/)").unwrap().token, "OctenSearchBot");
+        assert_eq!(match_user_agent("Mozilla/5.0 (compatible; TavilyBot/1.0)").unwrap().token, "TavilyBot");
+        assert_eq!(match_user_agent("Mozilla/5.0 (compatible; DeepSeekBot/1.0)").unwrap().token, "DeepSeekBot");
     }
 
     #[test]
@@ -564,7 +576,7 @@ mod tests {
     fn all_categories_selectable() {
         let sel = crawlers_in(&[Training, Search, UserFetch, ControlToken]);
         assert_eq!(sel.len(), CRAWLERS.len());
-        assert_eq!(CRAWLERS.len(), 52);
+        assert_eq!(CRAWLERS.len(), 58);
     }
 
     #[test]

@@ -21,7 +21,9 @@
     "search.brave.com",
     "kagi.com",
     "exa.ai",
-    "parallel.ai"
+    "parallel.ai",
+    "linkup.so",
+    "octen.ai"
   ],
   "ai-image": [
     "www.midjourney.com",
@@ -43,6 +45,7 @@
     "api.openai.com",
     "api.anthropic.com",
     "generativelanguage.googleapis.com",
-    "firecrawl.dev"
+    "firecrawl.dev",
+    "tavily.com"
   ]
 }

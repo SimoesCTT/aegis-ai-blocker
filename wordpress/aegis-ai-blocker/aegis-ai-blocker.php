@@ -3,7 +3,7 @@
  * Plugin Name: Aegis All-in-One AI Blocker
  * Plugin URI: https://simoesctt.github.io/aegis-ai-blocker/
  * Description: All-in-one AI blocker: robots.txt, optional 403, and opt-in decoy mode — intruders get generated decoy content with canary tokens, humans get the real site.
- * Version: 1.1.5
+ * Version: 1.1.6
  * Author: Americo Simoes (OLYSSIPO)
  * Author URI: https://payhip.com/SimoesCTT
  * License: Source-Available Licence 1.0
@@ -72,6 +72,12 @@ function aegis_crawlers() {
         'Manus-User' => array('Manus', 'user-fetch'),
         'GoogleAgent-URLContext' => array('Google', 'user-fetch'),
         'AzureAI-SearchBot' => array('Microsoft (attributed)', 'search'),
+        'LinkupBot' => array('Linkup', 'search'),
+        'Linkup-User' => array('Linkup', 'user-fetch'),
+        'Kagibot' => array('Kagi', 'search'),
+        'OctenSearchBot' => array('Octen', 'search'),
+        'TavilyBot' => array('Tavily (reported)', 'user-fetch'),
+        'DeepSeekBot' => array('DeepSeek (reported)', 'training'),
     );
 }
 

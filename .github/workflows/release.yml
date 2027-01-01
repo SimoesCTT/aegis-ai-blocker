@@ -8,7 +8,7 @@ on:
       release_tag:
         description: 'Existing release tag to attach assets to (manual runs)'
         required: false
-        default: 'v1.1.5'
+        default: 'v1.1.6'
 permissions:
   contents: write
 jobs:
@@ -62,7 +62,7 @@ jobs:
           body: |
             Aegis ${{ github.ref_name }} - the all-in-one AI blocker. AI gets no data to learn on.
 
-            52 known AI crawlers and control tokens. Owner switch: training, search and user-fetch categories are blocked by default; the site owner opens a category only by choice (for example `aegis robots --allow=user-fetch` lets assistant-sent visitors in while training stays blocked; WordPress checkboxes, Cloudflare ALLOW_* env, GUI defaults).
+            58 known AI crawlers and control tokens. Owner switch: training, search and user-fetch categories are blocked by default; the site owner opens a category only by choice (for example `aegis robots --allow=user-fetch` lets assistant-sent visitors in while training stays blocked; WordPress checkboxes, Cloudflare ALLOW_* env, GUI defaults).
 
             Block AI scrapers, chatbots, AI features and AI trackers across website, browser, phone and network: robots.txt + nginx/Apache/Caddy/Cloudflare rules, log analyser, decoy mode, data-licence portal, evidence/invoice pack (owner approval required, nothing auto-sent), browser extension, WordPress plugin, Cloudflare Worker, DNS blocklists, Windows/macOS/Linux GUI + CLI. Rust core, fully offline. 31 core tests.
 
