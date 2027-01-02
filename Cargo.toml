@@ -1,6 +1,6 @@
 [package]
 name = "aegis"
-version = "1.1.6"
+version = "1.1.7"
 edition = "2021"
 description = "Aegis - the all-in-one AI blocker: scrapers, chatbots, AI features and AI trackers (Rust GUI + CLI, fully offline)."
 license = "LicenseRef-Source-Available-1.0"

@@ -3,7 +3,7 @@
  * Plugin Name: Aegis All-in-One AI Blocker
  * Plugin URI: https://simoesctt.github.io/aegis-ai-blocker/
  * Description: All-in-one AI blocker: robots.txt, optional 403, and opt-in decoy mode — intruders get generated decoy content with canary tokens, humans get the real site.
- * Version: 1.1.6
+ * Version: 1.1.7
  * Author: Americo Simoes (OLYSSIPO)
  * Author URI: https://payhip.com/SimoesCTT
  * License: Source-Available Licence 1.0
@@ -78,7 +78,23 @@ function aegis_crawlers() {
         'OctenSearchBot' => array('Octen', 'search'),
         'TavilyBot' => array('Tavily (reported)', 'user-fetch'),
         'DeepSeekBot' => array('DeepSeek (reported)', 'training'),
+        'PetalBot' => array('Huawei', 'search'),
+        'Andibot' => array('Andi (reported)', 'search'),
+        'PhindBot' => array('Phind (reported)', 'user-fetch'),
+        'Claude-Web' => array('Anthropic (reported legacy)', 'training'),
+        'GoogleAgent-Mariner' => array('Google (reported)', 'user-fetch'),
     );
+}
+
+/** Plain-English coverage summary for the settings page. */
+function aegis_crawler_summary() {
+    $counts = array('training' => 0, 'search' => 0, 'user-fetch' => 0, 'control' => 0);
+    foreach (aegis_crawlers() as $info) {
+        if (isset($counts[$info[1]])) $counts[$info[1]]++;
+    }
+    $total = array_sum($counts);
+    return sprintf('%d known AI crawlers/tokens (%d training, %d AI search, %d user-fetch, %d control tokens).',
+        $total, $counts['training'], $counts['search'], $counts['user-fetch'], $counts['control']);
 }
 
 function aegis_default_options() {
@@ -281,6 +297,10 @@ function aegis_settings_page() {
     ?>
     <div class="wrap">
       <h1>Aegis All-in-One AI Blocker</h1>
+      <p><strong><?php echo esc_html(aegis_crawler_summary()); ?></strong>
+      Newest additions: PetalBot (Huawei), Andibot, PhindBot, Claude-Web and
+      GoogleAgent-Mariner — the last four are reported tokens their operators
+      do not document, so a hit is a clue, not proof of who sent it.</p>
       <p>Owner switch: training, search and user-fetch are all blocked by default. Uncheck a category only where you choose to let it in, for example allow user-fetch for assistant-sent visitors while training stays blocked. The owner decides, not the crawler. <strong>Honest limit:</strong>
       robots.txt is voluntary — honest crawlers obey it, determined scrapers may
       ignore it or spoof a browser user-agent. The 403 option enforces the block

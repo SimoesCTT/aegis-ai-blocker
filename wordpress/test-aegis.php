@@ -21,7 +21,7 @@ require __DIR__ . '/aegis-ai-blocker/aegis-ai-blocker.php';
 $fail = 0;
 function check($name, $cond) { global $fail; echo ($cond ? "PASS" : "FAIL") . " $name\n"; if (!$cond) $fail++; }
 
-check('58 crawlers', count(aegis_crawlers()) === 58);
+check('63 crawlers', count(aegis_crawlers()) === 63);
 check('GPTBot match', aegis_match_user_agent('Mozilla/5.0 (compatible; GPTBot/1.2)') === 'GPTBot');
 check('longest wins', aegis_match_user_agent('Claude-SearchBot/1.0') === 'Claude-SearchBot');
 check('control token no match', aegis_match_user_agent('Applebot-Extended') === null);
@@ -39,7 +39,7 @@ check('robots has GPTBot rule', strpos($robots, "User-agent: GPTBot\nDisallow: /
 check('robots keeps existing', strpos($robots, '/wp-admin/') !== false);
 $GLOBALS['opts']['aegis_options'] = array('block_training' => 1, 'block_search' => 1, 'block_fetch' => 1, 'enforce_403' => 1);
 $sel2 = aegis_selected_tokens(aegis_options());
-check('all selected = 58', count($sel2) === 58);
+check('all selected = 63', count($sel2) === 63);
 check('KimiBot match', aegis_match_user_agent('KimiBot/1.0') === 'KimiBot');
 check('Kimi-SearchBot not KimiBot', aegis_match_user_agent('Kimi-SearchBot/1.0') === 'Kimi-SearchBot');
 check('ExaSearchBot match', aegis_match_user_agent('ExaSearchBot/1.0') === 'ExaSearchBot');
@@ -55,6 +55,12 @@ check('Kagibot match', aegis_match_user_agent('compatible; Kagibot/1.0') === 'Ka
 check('OctenSearchBot match', aegis_match_user_agent('compatible; OctenSearchBot/1.0') === 'OctenSearchBot');
 check('TavilyBot match', aegis_match_user_agent('compatible; TavilyBot/1.0') === 'TavilyBot');
 check('DeepSeekBot match', aegis_match_user_agent('compatible; DeepSeekBot/1.0') === 'DeepSeekBot');
+check('PetalBot match', aegis_match_user_agent('Mozilla/5.0 (compatible;PetalBot;+https://webmaster.petalsearch.com/site/petalbot)') === 'PetalBot');
+check('Andibot match', aegis_match_user_agent('compatible; Andibot/1.0') === 'Andibot');
+check('PhindBot match', aegis_match_user_agent('compatible; PhindBot/1.0') === 'PhindBot');
+check('Claude-Web match', aegis_match_user_agent('Claude-Web/1.0') === 'Claude-Web');
+check('GoogleAgent-Mariner match', aegis_match_user_agent('compatible; GoogleAgent-Mariner') === 'GoogleAgent-Mariner');
+check('summary counts 63', strpos(aegis_crawler_summary(), '63 known') === 0);
 $opts=aegis_default_options();
 check('decoy intruder GPTBot', aegis_is_intruder('GPTBot/1.2','/a',$opts));
 check('decoy visitor human', !aegis_is_intruder('Mozilla/5.0 Firefox/128','/a',$opts));

@@ -8,7 +8,7 @@ on:
       release_tag:
         description: 'Existing release tag to attach assets to (manual runs)'
         required: false
-        default: 'v1.1.6'
+        default: 'v1.1.7'
 permissions:
   contents: write
 jobs:
@@ -111,7 +111,7 @@ jobs:
           APK_NAME="aegis-android-${TAG#v}.apk"
           cp android/app/build/outputs/apk/release/*.apk "$APK_NAME"
           # The build job creates the release; Android can finish first
-          # (v1.1.6 attempt 1 failed here), so wait for it to exist.
+          # (v1.1.7 attempt 1 failed here), so wait for it to exist.
           for attempt in $(seq 1 30); do
             if gh release view "$TAG" >/dev/null 2>&1; then break; fi
             echo "Release $TAG not created yet (attempt $attempt/30); waiting 20s..."

@@ -120,6 +120,11 @@ pub const CRAWLERS: &[Crawler] = &[
     Crawler { token: "OctenSearchBot", operator: "Octen", category: Search, honours_robots: true, note: "Indexes public pages for Octen AI search; operator states it respects robots.txt and signs requests with Web Bot Auth" },
     Crawler { token: "TavilyBot", operator: "Tavily (reported)", category: UserFetch, honours_robots: false, note: "Reported token for Tavily search-API fetches for AI agents; Tavily publishes no crawler documentation naming it, so robots behaviour is unconfirmed" },
     Crawler { token: "DeepSeekBot", operator: "DeepSeek (reported)", category: Training, honours_robots: false, note: "Reported DeepSeek training/search crawler name in public registries; DeepSeek publishes no crawler token or IP list, and registries report robots non-compliance" },
+    Crawler { token: "PetalBot", operator: "Huawei", category: Search, honours_robots: true, note: "Builds the Petal Search index feeding Huawei Assistant and AI Search; Huawei states it follows robots.txt, verify by forward-confirmed reverse DNS ending petalsearch.com or aspiegel.com" },
+    Crawler { token: "Andibot", operator: "Andi (reported)", category: Search, honours_robots: false, note: "AI search crawler name in public registries; no operator robots.txt policy found, so behaviour is unconfirmed" },
+    Crawler { token: "PhindBot", operator: "Phind (reported)", category: UserFetch, honours_robots: false, note: "Assistant fetcher name in public registries; no operator robots.txt policy found, so behaviour is unconfirmed" },
+    Crawler { token: "Claude-Web", operator: "Anthropic (reported legacy)", category: Training, honours_robots: false, note: "Legacy Anthropic token in public registries; Anthropic no longer documents it (ClaudeBot is the active token), so treat a hit as a clue, not proof" },
+    Crawler { token: "GoogleAgent-Mariner", operator: "Google (reported)", category: UserFetch, honours_robots: false, note: "Reported Project Mariner browser-agent token; Google documents Google-Agent instead and Mariner shut down in May 2026, so treat a hit as unverified" },
 ];
 
 pub fn crawlers_in(categories: &[Category]) -> Vec<&'static Crawler> {
@@ -514,6 +519,11 @@ mod tests {
         assert_eq!(match_user_agent("Mozilla/5.0 (compatible; OctenSearchBot/1.0; +https://crawler.octen.ai/)").unwrap().token, "OctenSearchBot");
         assert_eq!(match_user_agent("Mozilla/5.0 (compatible; TavilyBot/1.0)").unwrap().token, "TavilyBot");
         assert_eq!(match_user_agent("Mozilla/5.0 (compatible; DeepSeekBot/1.0)").unwrap().token, "DeepSeekBot");
+        assert_eq!(match_user_agent("Mozilla/5.0 (compatible;PetalBot;+https://webmaster.petalsearch.com/site/petalbot)").unwrap().token, "PetalBot");
+        assert_eq!(match_user_agent("Mozilla/5.0 (compatible; Andibot/1.0)").unwrap().token, "Andibot");
+        assert_eq!(match_user_agent("Mozilla/5.0 (compatible; PhindBot/1.0)").unwrap().token, "PhindBot");
+        assert_eq!(match_user_agent("Claude-Web/1.0").unwrap().token, "Claude-Web");
+        assert_eq!(match_user_agent("Mozilla/5.0 (compatible; GoogleAgent-Mariner)").unwrap().token, "GoogleAgent-Mariner");
     }
 
     #[test]
@@ -576,7 +586,7 @@ mod tests {
     fn all_categories_selectable() {
         let sel = crawlers_in(&[Training, Search, UserFetch, ControlToken]);
         assert_eq!(sel.len(), CRAWLERS.len());
-        assert_eq!(CRAWLERS.len(), 58);
+        assert_eq!(CRAWLERS.len(), 63);
     }
 
     #[test]
